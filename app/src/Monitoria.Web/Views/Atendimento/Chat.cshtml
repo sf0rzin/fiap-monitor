@@ -27,7 +27,11 @@
         }
         @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Já encaminhado ao Movidesk.</div> }
         <hr />
-        <div class="mon-muted mon-small">Atalhos de PC (resetar senha, desbloquear conta, WoL na sala) entram no polish.</div>
+        <div class="mon-small mon-muted" style="margin-bottom:8px">Resolver remoto (sem ir à sala):</div>
+        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "resetar" }, FormMethod.Post)) { <button class="btn btn-default mon-block btn-sm" type="submit">🔑 Resetar senha</button> }
+        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "desbloquear" }, FormMethod.Post)) { <button class="btn btn-default mon-block btn-sm" type="submit">🔓 Desbloquear conta</button> }
+        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "wol" }, FormMethod.Post)) { <button class="btn btn-default mon-block btn-sm" type="submit">🖥️ Ligar PC (WoL)</button> }
+        <a class="btn btn-default mon-block btn-sm" href="@Url.Action("Detalhe", "Salas", new { id = Model.Chamado.SalaNumero })">📊 Ver saúde da sala</a>
     </aside>
 </div>
 
