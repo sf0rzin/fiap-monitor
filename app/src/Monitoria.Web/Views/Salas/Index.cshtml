@@ -1,0 +1,28 @@
+@model IEnumerable<Monitoria.Web.Models.Sala>
+@{ ViewBag.Title = "Salas e Equipamentos"; }
+
+<div class="mon-pagehead">
+    <h1>Salas e Equipamentos</h1>
+    <p class="mon-muted">Andar @ViewBag.Andar · @ViewBag.Monitor</p>
+</div>
+
+<div class="mon-cards">
+@foreach (var s in Model)
+{
+    <a class="mon-card mon-card-link" href="@Url.Action("Detalhe", "Salas", new { id = s.Numero })">
+        <h3>Sala @s.Numero</h3>
+        <div class="mon-sala-stats">
+            <span class="stat"><b>@s.QtdOnline</b> / @s.QtdMaquinas online</span>
+            @if (s.QtdAlertas > 0)
+            {
+                <span class="stat stat-alert">⚠ @s.QtdAlertas</span>
+            }
+        </div>
+        <div class="mon-sala-net">@s.NetblockCidr · prof @s.IpProfessor</div>
+    </a>
+}
+@if (!Model.Any())
+{
+    <p class="mon-muted">Nenhuma sala atribuída ao seu andar.</p>
+}
+</div>
