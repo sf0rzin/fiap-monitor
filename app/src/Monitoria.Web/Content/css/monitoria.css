@@ -158,3 +158,7 @@ body {
 .mon-mesa-card p { color: #666; }
 .mon-qr { display: flex; justify-content: center; margin: 18px 0; }
 .mon-qr img, .mon-qr canvas { border-radius: 8px; }
+
+/* ---- Menu slide-out clonado do intranet: garante fundo sólido (sem vazar o conteúdo) ---- */
+section.menu-principal { background-color: #20232a; }
+section.menu-principal .item-block h3 { color: #ED145B; }
