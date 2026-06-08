@@ -150,3 +150,11 @@ body {
 
 .mon-form { max-width: 520px; }
 .mon-form label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+
+/* ---- Mockup da mesa do professor (QR) ---- */
+.mon-mesa { display: flex; justify-content: center; padding: 30px 0; }
+.mon-mesa-card { background: #fff; border: 1px solid #e7e7e7; border-radius: 16px; padding: 32px 40px; text-align: center; box-shadow: 0 4px 24px rgba(0, 0, 0, .08); max-width: 380px; }
+.mon-mesa-card h2 { font-weight: 700; margin: 16px 0 6px; }
+.mon-mesa-card p { color: #666; }
+.mon-qr { display: flex; justify-content: center; margin: 18px 0; }
+.mon-qr img, .mon-qr canvas { border-radius: 8px; }
