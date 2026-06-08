@@ -1,0 +1,14 @@
+{
+  "name": "clone-intranet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clone autenticado da casca do intranet FIAP (Playwright) — uso interno, com salvaguardas de LGPD",
+  "scripts": {
+    "login": "node login.mjs",
+    "crawl": "node crawl.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
