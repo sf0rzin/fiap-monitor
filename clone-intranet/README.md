@@ -19,9 +19,13 @@ cd clone-intranet
 npm install
 npx playwright install chromium   # baixa o navegador (uma vez)
 
-npm run login   # abre o navegador; VOCÊ loga (Entra/MFA); a sessão é salva em storageState.json
-npm run crawl   # usa a sessão e salva a casca (HTML + CSS/JS/logos/fontes) em captura/
+npm run login   # abre o navegador; VOCÊ loga; quando estiver no intranet autenticado, crie um arquivo "feito.txt" na área de trabalho → a sessão é salva em storageState.json
+SEED_PATHS=https://intranet.fiap.com.br/home MAX_PAGES=25 npm run crawl   # captura a casca a partir do /home autenticado
 ```
+
+> **Sinal por `feito.txt`:** o login da FIAP passa por Entra/Microsoft e tem pegadinhas (HSTS, campo de senha em páginas autenticadas) que quebram detecção automática. Por isso o `login.mjs` espera um sinal manual: você cria `feito.txt` na área de trabalho quando estiver de fato logado, e o script salva a sessão naquele instante.
+>
+> **Dica (git bash):** passe a URL **completa** em `SEED_PATHS` (ex.: `https://intranet.fiap.com.br/home`). Um valor começando com `/` é convertido em caminho Windows pelo MSYS.
 
 Parâmetros (variáveis de ambiente, opcionais):
 
