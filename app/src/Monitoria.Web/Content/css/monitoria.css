@@ -48,8 +48,19 @@
 /* Itens da Monitoria no "Serviços mais Acessados" */
 .lista-mais-acessados a.mon-destaque li { color: #ea0562; font-family: "gotham_htf_bold"; }
 
-/* Menu slide-out clonado: fundo sólido */
+/* Menu slide-out clonado: fundo sólido + mostra só a view "Lista" (estilizada pelo tema),
+   escondendo o grid "Bloco" (cujo CSS vive num bundle que não temos). */
 section.menu-principal { background-color: #20232a; }
+section.menu-principal .itens-menu { display: none; }
+section.menu-principal .itens-menu.visivel { display: block; }
+section.menu-principal .sub-lista-item-block { display: none !important; }
+section.menu-principal .menu-principal-pesquisa { font-size: 15px; padding-left: 120px; padding-right: 24px; }
+section.menu-principal .menu-principal-pesquisa input { font-size: 15px; height: 38px; }
+section.menu-principal .menu-principal-pesquisa .menu-item span { font-size: 13px; }
+section.menu-principal .lista-itens-menu-top { padding: 70px 24px 40px 120px; }
+section.menu-principal .item-block h3 { display: block; clear: both; margin: 10px 0 4px; }
+section.menu-principal .lista-item-block li a, section.menu-principal .item-block a { color: #e6e6e6; }
+section.menu-principal .item-block h3 { color: #ff5fa2; }
 
 /* Mockup da mesa (QR) */
 .mon-mesa { display: flex; justify-content: center; padding: 24px 0; }
