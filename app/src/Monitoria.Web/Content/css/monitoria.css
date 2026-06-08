@@ -84,3 +84,33 @@ body {
   font-weight: 600;
 }
 .mon-btn:hover, .btn-primary.mon-btn:hover { background: var(--fiap-dark); border-color: var(--fiap-dark); color: #fff; }
+
+/* ---- Páginas internas / dashboard (M2) ---- */
+.mon-muted { color: #8a8a8a; }
+.mon-pagehead { margin-bottom: 18px; }
+.mon-pagehead h1 { font-weight: 700; margin: 4px 0; }
+.mon-pagehead h1 small { font-weight: 400; font-size: 60%; }
+.mon-back { color: var(--fiap); text-decoration: none; font-weight: 600; font-size: 13px; }
+.mon-actions { margin-top: 14px; display: flex; gap: 10px; }
+
+.mon-card-link { display: block; text-decoration: none; color: inherit; }
+.mon-card-link:hover { text-decoration: none; color: inherit; }
+.mon-sala-stats { margin: 8px 0; }
+.mon-sala-stats .stat { font-size: 14px; color: #444; margin-right: 12px; }
+.mon-sala-stats .stat b { color: #1a8a3a; font-size: 18px; }
+.mon-sala-stats .stat-alert { color: #c0392b; font-weight: 700; }
+.mon-sala-net { font-size: 12px; color: #999; font-family: monospace; }
+
+.mon-tablewrap { background: #fff; border: 1px solid #e7e7e7; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+.mon-table { margin: 0; }
+.mon-table thead th { background: #fafafa; border-bottom: 2px solid #eee; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #888; }
+.mon-table td { vertical-align: middle; }
+.mon-host { color: #999; font-size: 12px; margin-left: 4px; }
+.mon-prof { color: var(--fiap); margin-right: 2px; }
+.mon-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.mon-dot.on { background: #27ae60; box-shadow: 0 0 0 3px rgba(39, 174, 96, .15); }
+.mon-dot.off { background: #bbb; }
+.mon-off td { color: #aaa; }
+.mon-row-alert { background: #fff5f5; }
+.mon-alert { color: #c0392b; font-weight: 700; font-size: 13px; }
+.mon-fluxo { margin-top: 16px; font-size: 13px; }

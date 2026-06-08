@@ -7,6 +7,7 @@ namespace Monitoria.Web
     {
         protected void Application_Start()
         {
+            Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
