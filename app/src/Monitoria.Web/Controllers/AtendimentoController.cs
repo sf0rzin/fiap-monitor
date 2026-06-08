@@ -61,5 +61,37 @@ namespace Monitoria.Web.Controllers
             TempData["flash"] = "Encaminhado ao Suporte (Movidesk).";
             return RedirectToAction("Chat", new { id });
         }
+
+        // Ações de "resolver remoto" — integram M1 (chat) com M2 (sala). Registram uma
+        // mensagem de SISTEMA no chat (propagada via SignalR) para os dois lados verem.
+        [HttpPost]
+        public ActionResult Acao(long id, string tipo)
+        {
+            var d = ChamadoRepo.PorId(id);
+            if (d == null) return HttpNotFound();
+            if (!MonitorAtual.Coordenador && d.Chamado.AndarNumero != MonitorAtual.Andar)
+                return new HttpStatusCodeResult(403);
+
+            string texto;
+            switch (tipo)
+            {
+                case "wol":
+                    ComandoRepo.EnfileirarParaSala(d.Chamado.SalaNumero, "wol", MonitorAtual.Id);
+                    texto = "🖥️ Wake-on-LAN enviado para o PC na sala " + d.Chamado.SalaNumero + ".";
+                    break;
+                case "desbloquear":
+                    texto = "🔓 Conta do aluno desbloqueada.";
+                    break;
+                case "resetar":
+                    texto = "🔑 Senha resetada — tente logar com a senha padrão e troque depois.";
+                    break;
+                default:
+                    return new HttpStatusCodeResult(400);
+            }
+
+            var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema", texto);
+            ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
+            return RedirectToAction("Chat", new { id });
+        }
     }
 }
