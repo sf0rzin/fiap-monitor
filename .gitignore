@@ -4,6 +4,8 @@
 # Captura do clone do intranet (pode conter PII de aluno)
 clone-intranet/captura/
 clone-intranet/**/captura/
+captura/
+**/captura/
 **/intranet-dump/
 # Sessão autenticada do Playwright (cookies de login do Anthony)
 **/storageState.json
