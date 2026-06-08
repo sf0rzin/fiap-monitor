@@ -3,12 +3,12 @@
     @foreach (var m in Model.Mensagens)
     {
         <div class="mon-msg mon-msg-@m.AutorPapel@(m.AutorPapel == (string)ViewBag.Papel ? " mon-msg-mine" : "")">
-            <div class="mon-msg-meta">@m.AutorNome · @m.EnviadaEm.ToLocalTime().ToString("HH:mm")</div>
+            <div class="mon-msg-meta">@m.AutorNome &middot; @m.EnviadaEm.ToLocalTime().ToString("HH:mm")</div>
             <div class="mon-msg-body">@m.Corpo</div>
         </div>
     }
 </div>
 <form id="chat-form" class="mon-chat-form" autocomplete="off">
     <input id="chat-input" class="form-control" placeholder="Escreva uma mensagem..." maxlength="2000" />
-    <button class="btn mon-btn" type="submit">Enviar</button>
+    <button class="btn btn-padrao" type="submit">Enviar</button>
 </form>

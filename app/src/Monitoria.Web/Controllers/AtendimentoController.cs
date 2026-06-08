@@ -77,13 +77,13 @@ namespace Monitoria.Web.Controllers
             {
                 case "wol":
                     ComandoRepo.EnfileirarParaSala(d.Chamado.SalaNumero, "wol", MonitorAtual.Id);
-                    texto = "🖥️ Wake-on-LAN enviado para o PC na sala " + d.Chamado.SalaNumero + ".";
+                    texto = "Wake-on-LAN enviado para o PC na sala " + d.Chamado.SalaNumero + ".";
                     break;
                 case "desbloquear":
-                    texto = "🔓 Conta do aluno desbloqueada.";
+                    texto = "Conta do aluno desbloqueada.";
                     break;
                 case "resetar":
-                    texto = "🔑 Senha resetada — tente logar com a senha padrão e troque depois.";
+                    texto = "Senha resetada — tente logar com a senha padrão e troque depois.";
                     break;
                 default:
                     return new HttpStatusCodeResult(400);
