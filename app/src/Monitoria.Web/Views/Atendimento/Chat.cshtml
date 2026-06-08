@@ -1,0 +1,41 @@
+@model Monitoria.Web.Models.ChamadoDetalhe
+@{ ViewBag.Title = "Atendimento " + Model.Chamado.Codigo; }
+
+@if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
+
+<div class="mon-pagehead">
+    <a href="@Url.Action("Index", "Atendimento")" class="mon-back">&larr; Fila</a>
+    <h1>@Model.Chamado.Titulo <small class="mon-muted">· @Model.Chamado.Codigo</small></h1>
+    <p class="mon-muted">@Model.Chamado.SolicitanteNome · Sala @Model.Chamado.SalaNumero (andar @Model.Chamado.AndarNumero) · @Model.Chamado.Categoria · <span class="mon-status mon-status-@Model.Chamado.Status">@Model.Chamado.Status.Replace("_", " ")</span></p>
+    @if (!string.IsNullOrWhiteSpace(Model.Chamado.Descricao)) { <p>@Model.Chamado.Descricao</p> }
+</div>
+
+<div class="mon-chat-layout">
+    <div class="mon-chat-main">
+        @Html.Partial("_ChatBox", Model)
+    </div>
+    <aside class="mon-chat-side">
+        <h4>Ações</h4>
+        <p class="mon-muted mon-small">Resolva remoto o que der; só vá à sala se precisar.</p>
+        @using (Html.BeginForm("Resolver", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
+        {
+            <button class="btn mon-btn mon-block" type="submit">✓ Resolver chamado</button>
+        }
+        @using (Html.BeginForm("Encaminhar", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
+        {
+            <button class="btn btn-default mon-block" type="submit">↗ Encaminhar ao Suporte</button>
+        }
+        @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Já encaminhado ao Movidesk.</div> }
+        <hr />
+        <div class="mon-muted mon-small">Atalhos de PC (resetar senha, desbloquear conta, WoL na sala) entram no polish.</div>
+    </aside>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
+    <script src="@Url.Content("~/signalr/hubs")"></script>
+    <script src="@Url.Content("~/Scripts/chat.js")"></script>
+    <script>
+        initChat({ chamadoId: @Model.Chamado.Id, meuPapel: 'monitor', meuNome: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject((string)ViewBag.AutorNome)), sendUrl: '@ViewBag.SendUrl' });
+    </script>
+}

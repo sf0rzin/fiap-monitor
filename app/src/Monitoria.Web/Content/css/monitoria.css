@@ -116,3 +116,36 @@ body {
 .mon-fluxo { margin-top: 16px; font-size: 13px; }
 .mon-inline { display: inline; }
 .mon-flash { background: #eafaf0; border: 1px solid #b8e6c8; color: #1a7a3a; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.mon-flash-erro { background: #fdecea; border-color: #f5c6c0; color: #c0392b; }
+
+/* ---- M1: fila + chat ---- */
+.mon-prio { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px; text-transform: uppercase; }
+.mon-prio-alta { background: #fdecea; color: #c0392b; }
+.mon-prio-media { background: #fff4e0; color: #c47f17; }
+.mon-prio-baixa { background: #eef2f4; color: #6b7b8c; }
+.mon-status { font-size: 12px; font-weight: 600; }
+.mon-status-aberto { color: #c47f17; }
+.mon-status-em_atendimento { color: #1a7ad6; }
+.mon-status-resolvido { color: #1a8a3a; }
+.mon-status-cancelado { color: #999; }
+.btn-sm { padding: 4px 12px; font-size: 13px; }
+
+.mon-chat-layout { display: grid; grid-template-columns: 1fr 260px; gap: 18px; }
+@media (max-width: 760px) { .mon-chat-layout { grid-template-columns: 1fr; } }
+.mon-chat-side { background: #fff; border: 1px solid #e7e7e7; border-radius: 10px; padding: 16px; align-self: start; }
+.mon-chat-side h4 { margin-top: 0; }
+.mon-block { display: block; width: 100%; margin-bottom: 8px; }
+.mon-small { font-size: 12px; }
+
+.mon-chat-msgs { background: #fff; border: 1px solid #e7e7e7; border-radius: 10px; padding: 14px; height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.mon-msg { align-self: flex-start; max-width: 78%; padding: 8px 12px; border-radius: 12px; }
+.mon-msg-mine { align-self: flex-end; }
+.mon-msg-aluno { background: #eef1f4; }
+.mon-msg-monitor { background: #fde7ef; }
+.mon-msg-meta { font-size: 11px; color: #98a0a8; margin-bottom: 2px; }
+.mon-msg-body { font-size: 14px; line-height: 1.35; }
+.mon-chat-form { display: flex; gap: 8px; margin-top: 10px; }
+.mon-chat-form input { flex: 1; }
+
+.mon-form { max-width: 520px; }
+.mon-form label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
