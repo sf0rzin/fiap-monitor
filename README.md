@@ -23,6 +23,7 @@ Tudo respeita o constraint de rede real (salas isoladas) via uma arquitetura **p
 
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — arquitetura completa (domínio, API, segurança, infra, protocolo health/WoL)
 - [`docs/DECISOES.md`](docs/DECISOES.md) — **decisões confirmadas + plano de 7 dias** (lê este primeiro)
+- [`docs/DEMO.md`](docs/DEMO.md) — **roteiro de demonstração** (script de 5 min para a apresentação)
 
 ## Estrutura
 
@@ -38,4 +39,21 @@ docs/            Arquitetura e decisões
 
 ## Status
 
-🚧 Em desenvolvimento — D1 (scaffold + infra base + clone). Ver o cronograma em [`docs/DECISOES.md`](docs/DECISOES.md).
+✅ **Os dois módulos funcionam ponta a ponta** (rodando em IIS + Postgres, testado E2E):
+
+**M1 — Atendimento ao Aluno**
+- QR na mesa do professor → formulário → chamado roteado **por andar**
+- Fila do monitor (RBAC por andar) → **assumir** (atômico)
+- **Chat em tempo real (SignalR)** monitor ↔ aluno
+- Ações de **resolver remoto** (resetar senha / desbloquear / WoL / ver saúde) como mensagem de sistema
+- Resolver / Encaminhar ao Suporte (Movidesk)
+
+**M2 — Salas e Equipamentos**
+- Dashboard por sala (CPU/RAM/disco/temp/status, em tempo real)
+- **Health check** via agente PowerShell zero-install + **HMAC** (rejeita 401 sem assinatura)
+- **Detecção de furto** por diff de inventário
+- **Ligar (WoL) / Desligar** via **relay pull-only** (o monitor nunca alcança a sala)
+
+🚧 **Pendente:** deploy na AWS (Windows IIS + Linux relay/db/fake-PCs) · slides.
+
+Ver o roteiro de apresentação em [`docs/DEMO.md`](docs/DEMO.md).
