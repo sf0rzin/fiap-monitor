@@ -46,7 +46,7 @@ PublishProfiles/
 #  Terraform
 # ============================================================
 .terraform/
-.terraform.lock.hcl
+# .terraform.lock.hcl É COMMITADO (lockfile de versões de provider) — não ignorar
 *.tfstate
 *.tfstate.*
 crash.log
