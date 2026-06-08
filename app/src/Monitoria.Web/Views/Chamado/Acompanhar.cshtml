@@ -1,0 +1,23 @@
+@model Monitoria.Web.Models.ChamadoDetalhe
+@{ ViewBag.Title = "Acompanhar " + Model.Chamado.Codigo; }
+
+<div class="mon-pagehead">
+    <span class="mon-badge">Monitoria</span>
+    <h1>Seu chamado</h1>
+    <p class="mon-muted">@Model.Chamado.Titulo · Sala @Model.Chamado.SalaNumero · <b>@Model.Chamado.Codigo</b></p>
+    <p>
+        Status: <span class="mon-status mon-status-@Model.Chamado.Status">@Model.Chamado.Status.Replace("_", " ")</span>
+        @if (!string.IsNullOrEmpty(Model.Chamado.MonitorNome)) { <text>· atendido por <b>@Model.Chamado.MonitorNome</b></text> }
+    </p>
+</div>
+
+@Html.Partial("_ChatBox", Model)
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
+    <script src="@Url.Content("~/signalr/hubs")"></script>
+    <script src="@Url.Content("~/Scripts/chat.js")"></script>
+    <script>
+        initChat({ chamadoId: @Model.Chamado.Id, meuPapel: 'aluno', meuNome: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject((string)ViewBag.AutorNome)), sendUrl: '@ViewBag.SendUrl' });
+    </script>
+}
