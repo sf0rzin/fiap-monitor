@@ -65,6 +65,7 @@ npm-debug.log*
 playwright-report/
 test-results/
 .playwright/
+clone-intranet/_*.mjs
 
 # ============================================================
 #  SO / editores
