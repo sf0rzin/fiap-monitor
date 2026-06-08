@@ -43,6 +43,9 @@ resource "aws_instance" "db" {
     volume_type = "gp3"
   }
   tags = { Name = "${var.projeto}-db" }
+
+  # garante que os SQLs já estão no S3 quando o boot rodar
+  depends_on = [aws_s3_object.db_init, aws_s3_object.db_seed]
 }
 
 # ---------- EC2 Windows: IIS + app .NET Framework ----------
