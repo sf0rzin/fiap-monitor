@@ -1,60 +1,44 @@
 @model Monitoria.Web.Models.SalaDetalhe
 @{ ViewBag.Title = "Sala " + Model.Sala.Numero; }
 
-@if (TempData["flash"] != null)
-{
-    <div class="mon-flash">@TempData["flash"]</div>
-}
+@if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
-<div class="mon-pagehead">
-    <a href="@Url.Action("Index", "Salas")" class="mon-back">&larr; Salas</a>
-    <h1>Sala @Model.Sala.Numero <small class="mon-muted">· Andar @Model.Sala.AndarNumero</small></h1>
-    <p class="mon-muted">@Model.Sala.NetblockCidr · professor em @Model.Sala.IpProfessor</p>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-hdd"></span> Salas e Equipamentos</h1>
+
+<div class="bloco">
+    <h2>Sala @Model.Sala.Numero <small class="mon-muted">&mdash; Andar @Model.Sala.AndarNumero &middot; @Model.Sala.NetblockCidr &middot; professor @Model.Sala.IpProfessor</small></h2>
+    <p><a href="@Url.Action("Index", "Salas")" class="mon-back">&laquo; Salas</a></p>
+
     <div class="mon-actions">
         @using (Html.BeginForm("Ligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
-        {
-            <button class="btn mon-btn" type="submit">&#9211; Ligar todos (WoL)</button>
-        }
+        { <button class="btn btn-padrao" type="submit">Ligar todos (WoL)</button> }
         @using (Html.BeginForm("Desligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
-        {
-            <button class="btn btn-default" type="submit">&#9096; Desligar todos</button>
-        }
+        { <button class="btn btn-default" type="submit">Desligar todos</button> }
     </div>
-</div>
 
-<div class="mon-tablewrap">
-<table class="table mon-table">
-    <thead>
-        <tr>
-            <th>PC</th><th>IP</th><th>Status</th><th>CPU</th><th>RAM</th>
-            <th>Disco livre</th><th>Temp</th><th>Últ. check</th><th>Alerta</th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var m in Model.Maquinas)
-    {
-        <tr class="@(m.Online ? "" : "mon-off")@(m.Alerta != null ? " mon-row-alert" : "")">
-            <td>
-                @if (m.Papel == "professor") { <span class="mon-prof" title="PC do professor">★</span> }
-                <b>.@m.NumeroNaSala</b> <span class="mon-host">@m.Hostname</span>
-            </td>
-            <td>@m.Ip</td>
-            <td>
-                <span class="mon-dot @(m.Online ? "on" : "off")"></span>@(m.Online ? "online" : "offline")
-            </td>
-            <td>@(m.CpuPct.HasValue ? m.CpuPct.Value.ToString("0") + "%" : "—")</td>
-            <td>@(m.MemPct.HasValue ? m.MemPct.Value.ToString("0") + "%" : "—")</td>
-            <td>@(m.DiscoLivreGb.HasValue ? m.DiscoLivreGb.Value.ToString("0") + " GB" : "—")</td>
-            <td>@(m.TempCpuC.HasValue ? m.TempCpuC.Value.ToString("0") + "°C" : "—")</td>
-            <td>@(m.ColetadoEm.HasValue ? m.ColetadoEm.Value.ToLocalTime().ToString("HH:mm") : "—")</td>
-            <td>
-                @if (m.Alerta != null) { <span class="mon-alert">⚠ @m.Alerta</span> }
-                else { <span class="mon-muted">—</span> }
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+    <table class="table table-striped">
+        <thead>
+            <tr><th>PC</th><th>IP</th><th>Status</th><th>CPU</th><th>RAM</th><th>Disco livre</th><th>Temp</th><th>Últ. check</th><th>Alerta</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var m in Model.Maquinas)
+        {
+            <tr class="@(m.Online ? "" : "mon-off")@(m.Alerta != null ? " mon-row-alert" : "")">
+                <td>
+                    @if (m.Papel == "professor") { <span class="glyphicon glyphicon-star mon-prof" title="Professor"></span> }
+                    <b>.@m.NumeroNaSala</b> <span class="mon-host">@m.Hostname</span>
+                </td>
+                <td>@m.Ip</td>
+                <td><span class="mon-dot @(m.Online ? "on" : "off")"></span>@(m.Online ? "online" : "offline")</td>
+                <td>@(m.CpuPct.HasValue ? m.CpuPct.Value.ToString("0") + "%" : "—")</td>
+                <td>@(m.MemPct.HasValue ? m.MemPct.Value.ToString("0") + "%" : "—")</td>
+                <td>@(m.DiscoLivreGb.HasValue ? m.DiscoLivreGb.Value.ToString("0") + " GB" : "—")</td>
+                <td>@(m.TempCpuC.HasValue ? m.TempCpuC.Value.ToString("0") + "°C" : "—")</td>
+                <td>@(m.ColetadoEm.HasValue ? m.ColetadoEm.Value.ToLocalTime().ToString("HH:mm") : "—")</td>
+                <td>@if (m.Alerta != null) { <span class="mon-alert">@m.Alerta</span> } else { <span class="mon-muted">—</span> }</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <p class="mon-fluxo">As ações passam por monitor &rarr; back do intranet &rarr; servidor &rarr; sala (pull-only, auditado).</p>
 </div>
-
-<p class="mon-muted mon-fluxo">As ações passam por <b>monitor → back do intranet → servidor → sala</b> (pull-only, auditado). Execução real do WoL/shutdown entra no D3.</p>

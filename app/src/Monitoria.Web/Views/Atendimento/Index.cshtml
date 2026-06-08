@@ -3,48 +3,44 @@
 
 @if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
-<div class="mon-pagehead">
-    <h1>Atendimento ao Aluno</h1>
-    <p class="mon-muted">Fila do andar @ViewBag.Andar · @ViewBag.Monitor</p>
-</div>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Atendimento ao Aluno</h1>
 
-<div class="mon-tablewrap">
-<table class="table mon-table">
-    <thead>
-        <tr><th>Chamado</th><th>Aluno</th><th>Sala</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th></th></tr>
-    </thead>
-    <tbody>
-    @foreach (var ch in Model)
-    {
-        <tr>
-            <td><b>@ch.Titulo</b><div class="mon-host">@ch.Codigo · @ch.AbertoEm.ToLocalTime().ToString("HH:mm")</div></td>
-            <td>@ch.SolicitanteNome</td>
-            <td>@ch.SalaNumero</td>
-            <td>@ch.Categoria</td>
-            <td><span class="mon-prio mon-prio-@ch.Prioridade">@ch.Prioridade</span></td>
-            <td>
-                <span class="mon-status mon-status-@ch.Status">@ch.Status.Replace("_", " ")</span>
-                @if (ch.MonitorNome != null) { <div class="mon-host">@ch.MonitorNome</div> }
-            </td>
-            <td>
-                @if (ch.Status == "aberto")
-                {
-                    using (Html.BeginForm("Assumir", "Atendimento", new { id = ch.Id }, FormMethod.Post, new { @class = "mon-inline" }))
+<div class="bloco">
+    <h2>Fila do andar @ViewBag.Andar <small class="mon-muted">&mdash; @ViewBag.Monitor</small></h2>
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Chamado</th><th>Aluno</th><th>Sala</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var ch in Model)
+        {
+            <tr>
+                <td><b>@ch.Titulo</b><div class="mon-host">@ch.Codigo &middot; @ch.AbertoEm.ToLocalTime().ToString("HH:mm")</div></td>
+                <td>@ch.SolicitanteNome</td>
+                <td>@ch.SalaNumero</td>
+                <td>@ch.Categoria</td>
+                <td><span class="mon-prio mon-prio-@ch.Prioridade">@ch.Prioridade</span></td>
+                <td>
+                    <span class="mon-status mon-status-@ch.Status">@ch.Status.Replace("_", " ")</span>
+                    @if (ch.MonitorNome != null) { <div class="mon-host">@ch.MonitorNome</div> }
+                </td>
+                <td>
+                    @if (ch.Status == "aberto")
                     {
-                        <button class="btn mon-btn btn-sm" type="submit">Assumir</button>
+                        using (Html.BeginForm("Assumir", "Atendimento", new { id = ch.Id }, FormMethod.Post, new { @class = "mon-inline" }))
+                        { <button class="btn btn-padrao" type="submit">Assumir</button> }
                     }
-                }
-                else
-                {
-                    <a class="btn btn-default btn-sm" href="@Url.Action("Chat", "Atendimento", new { id = ch.Id })">Abrir chat</a>
-                }
-            </td>
-        </tr>
-    }
-    @if (!Model.Any())
-    {
-        <tr><td colspan="7" class="mon-muted" style="padding:24px;text-align:center">Nenhum chamado na fila do seu andar. 🎉</td></tr>
-    }
-    </tbody>
-</table>
+                    else
+                    {
+                        <a class="btn btn-default" href="@Url.Action("Chat", "Atendimento", new { id = ch.Id })">Abrir chat</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7" class="mon-muted">Nenhum chamado na fila do seu andar.</td></tr>
+        }
+        </tbody>
+    </table>
 </div>
