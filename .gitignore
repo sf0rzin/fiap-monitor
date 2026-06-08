@@ -1,0 +1,76 @@
+# ============================================================
+#  SEGREDOS E DADOS SENSÍVEIS — NUNCA COMMITAR (LGPD/segurança)
+# ============================================================
+# Captura do clone do intranet (pode conter PII de aluno)
+clone-intranet/captura/
+clone-intranet/**/captura/
+**/intranet-dump/
+# Sessão autenticada do Playwright (cookies de login do Anthony)
+**/storageState.json
+**/auth-state.json
+# Segredos / credenciais
+*.pem
+*.key
+*.pfx
+.env
+.env.*
+!.env.example
+secrets/
+**/appsettings.*.local.json
+aws-credentials*
+*.tfvars
+!*.example.tfvars
+
+# ============================================================
+#  .NET / Visual Studio
+# ============================================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+packages/
+!packages/build/
+*.nupkg
+project.lock.json
+TestResults/
+[Pp]ublish/
+PublishProfiles/
+*.publishsettings
+
+# ============================================================
+#  Terraform
+# ============================================================
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+
+# ============================================================
+#  Node / Playwright (ferramenta de clone)
+# ============================================================
+node_modules/
+npm-debug.log*
+playwright-report/
+test-results/
+.playwright/
+
+# ============================================================
+#  SO / editores
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+*.log
