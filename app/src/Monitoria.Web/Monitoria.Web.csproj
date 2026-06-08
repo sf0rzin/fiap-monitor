@@ -56,7 +56,9 @@
     <Compile Include="Auth\MonitorAtual.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\HealthController.cs" />
+    <Compile Include="Controllers\RelayController.cs" />
     <Compile Include="Controllers\SalasController.cs" />
+    <Compile Include="Data\ComandoRepo.cs" />
     <Compile Include="Data\Db.cs" />
     <Compile Include="Data\HealthRepo.cs" />
     <Compile Include="Data\SalasRepo.cs" />
