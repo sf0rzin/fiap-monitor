@@ -3,38 +3,959 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewBag.Title · Painel da Monitoria | FIAP</title>
-    <link href="@Url.Content("~/Content/css/bootstrap.min.css")" rel="stylesheet" />
-    <link href="@Url.Content("~/Content/css/tema-fiap.css")" rel="stylesheet" />
-    <link href="@Url.Content("~/Content/css/style-fiap.css")" rel="stylesheet" />
-    <link href="@Url.Content("~/Content/css/monitoria.css")" rel="stylesheet" />
+    <title>@ViewBag.Title · Intranet FIAP</title>
+    <link href="/Content/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/Content/css/tema-fiap.css" rel="stylesheet" />
+    <link href="/Content/css/jquery-ui.css" rel="stylesheet" />
+    <link href="/Content/css/monitoria.css" rel="stylesheet" />
 </head>
 <body>
-    <header class="mon-topbar">
-        <div class="mon-topbar-inner">
-            <a href="@Url.Content("~/")" class="mon-brand">
-                <img src="@Url.Content("~/Content/images/logo-fiap.png")" alt="FIAP" height="24" />
-                <span>Intranet · <strong>Monitoria</strong></span>
-            </a>
-            <nav class="mon-nav">
-                <a href="@Url.Content("~/salas")">Salas e Equipamentos</a>
-                <a href="@Url.Content("~/atendimento")">Atendimento ao Aluno</a>
-            </nav>
-        </div>
-    </header>
 
-    <main class="mon-main">
-        <div class="container">
-            @RenderBody()
-        </div>
-    </main>
+            <div class="status-favoritos save"></div>
+            <section class="menu-principal" style="display: none">
+                <a class="btn-close js-fecha-menu">×</a>
+                <nav class="menu-left">
+                    <a class="text-menu js-fecha-menu">Fechar</a>
+                    <div class="menu-top">
+                        <ul class="lista-menu-top">
+                            <li>
+                                <a href="#menu-pesquisa" class="menu-item"><i class="fa fa-search"></i><span>Pesquisa</span></a>
+                            </li>
+                            <li>
+                                <a href="#menu-unidade" class="menu-item"><i class="fa fa-university"></i><span>Unidade</span></a>
+                            </li>
+                            <li>
+                                <a href="#menu-principal" class="menu-item is-active"><i class="fa fa-navicon"></i><span>Menu</span></a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="menu-bottom">
+                        <ul class="lista-menu-bottom">
+                            <li>
+                                <a href="#menu-favoritos" class="menu-item favoritos text-star tooltips">
+                                    <i class="fa fa-star"></i><span>Favoritos</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="text-verde tooltips" id="menu-bloquear"><i class="ion-unlocked"></i><span>Bloquear</span></a>
+                            </li>
+                            <li>
+                                <a href="/usuario/perfil" class="text-verde tooltips"><i class="ion-person"></i><span>Perfil</span></a>
+                            </li>
+                            <li>
+                                <a href="#menu-sair" class="menu-item text-white tooltips">
+                                    <i class="ion-power"></i><span>Sair</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
 
-    <footer class="mon-footer">
-        <div class="container">Painel da Monitoria — FIAP · uso interno</div>
-    </footer>
+                <ul class="lista-itens-menu-top ">
+                    <li id="menu-pesquisa" class="js-troca-menu main-pesquisar-menu-principal" style="display: none;">
+                        <div class="menu-principal-pesquisa">
+                            <input type="text" id="pesquisa-menu-pesquisa">
+                            <button id="f"><i class="fa fa-search"></i></button>
+                        </div>
+                        <div id="resultado-pesquisa-menu-pesquisa"></div>
+                    </li>
 
-    <script src="@Url.Content("~/Scripts/jquery-1.9.1.min.js")"></script>
-    <script src="@Url.Content("~/Scripts/bootstrap.min.js")"></script>
+                    <li id="menu-unidade" class="js-troca-menu main-unidades-menu-principal" style="display: none">
+                        <h1>Unidades</h1>
+
+                        <ul class="lista-unidades-menu-principal">
+                            <li class="is-active" data-unidade="8"><div><img src="/Content/images/logo-admin-copifiap.png">
+
+                        </div></li></ul>
+                    </li>
+
+                    <li id="menu-principal" class="js-troca-menu main-menu-principal">
+                        <div class="menu-principal-pesquisa">
+                            <input placeholder="Pesquisar..." type="text" id="pesquisa-menu-principal">
+                            <button id="botao-pesquisa-menu-principal"><i class="fa fa-search"></i></button>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <button id="btn-visualizar-lista" class="menu-item ativo">
+                                <i class="fa fa-navicon"></i> <!-- ícone para lista -->
+                                <span>Lista</span>
+                            </button>
+                            <button id="btn-visualizar-bloco" class="menu-item">
+                                <i class="fa fa-th-large"></i> <!-- ícone para bloco -->
+                                <span>Bloco</span>
+                            </button>
+                        </div>
+                        <div id="itens-menu-principal" class="itens-menu">
+                            <div class="item-block">
+<h1><div class="fa "></div> MoviDesk<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/movidesk/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2518">Chamados</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Retomada<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/RetomadaQuestionarioDiario/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2565">Questionário Diário</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Compras<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Politica_de_Compras_Ecossistema_2025_04_03.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2596">Política de Compras do Ecossistema</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Formulários e Políticas<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=FORMULARIO_DE_BAIXA_VENDA_DOACAO_SUCATEAMENTO_ROUBO.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="2590">Formuláro de Autorização de Doação, Venda, Sucateamento e Roubo</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=FORMULARIO_DE_TRANSFERENCIA_EXTERNA_INTERNA.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="2591">Formuláro de Autorização de Transferência Externa e Interna</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=FORMULARIO_MANUTENCAO_DE_BENS.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="2592">Formuláro de Autorização Reparo e Manutenção de Ativos</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Politicas_e_Procedimentos_Ativo_Imobilizado_FIAP_v2.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2597">Políticas e Procedimentos Ativo Imobilizado</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=ProcedimentoInternoAtivoFixo_FIAP_17_02_2023.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2599">Apresentação - Políticas e Procedimentos Ativo Imobilizado</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa fa-institution"></div> Políticas e Normas<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-01_Norma_Uso_Email.pdf" target="_self" class="link-menu" data-codigo-modulo="2375">Norma de Uso de E-mail</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-02_Norma_Uso_Internet.pdf" target="_self" class="link-menu" data-codigo-modulo="2376">Norma de Uso de Internet</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-03_Norma_Boas_Praticas_Segurança.pdf" target="_self" class="link-menu" data-codigo-modulo="2377">Norma de Boas Práticas de Segurança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-04_Norma_Gestão_de_acessos.pdf" target="_self" class="link-menu" data-codigo-modulo="2378">Norma de Gestão de Acessos</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-05_Norma_Notificação_violações_segurança.pdf" target="_self" class="link-menu" data-codigo-modulo="2379">Norma de Notificação de Violações de Segurança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-PSI-01_FIAP_Politica_Seguranca_da_Informacao.pdf" target="_self" class="link-menu" data-codigo-modulo="2380">Política de Segurança da Informação</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://fiapupdown.s3.amazonaws.com/DocumentosColaborador/Politica%20de%20Compras%20Ecossistema_2025-04-03.pdf?AWSAccessKeyId=AKIAJ5QBKRMKQIUZ5SEQ&amp;Expires=1807113540&amp;Signature=cwFfdUJgXaQgIeVgmAhO7CyfnVE%3D" target="_self" class="link-menu" data-codigo-modulo="2391">Politica de Compras Ecossistema</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa fa-external-link"></div> Acesso Alura<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/net/AcessoAlura" target="_self" class="link-menu" data-codigo-modulo="2311">Acesso Alura</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Gestão de Espaços<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/net/MapeamentoLocacao" target="_self" class="link-menu" data-codigo-modulo="2177">Locações</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa fa-check"></div> Next<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/net/iframe?url=/php/next-ingresso-cliente" target="_self" class="link-menu" data-codigo-modulo="3271">Comprar Convites NEXT 2025</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa fa-print"></div> Print Center<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/programas/integracaofulltec/default.asp?o=nova" target="_self" class="sistema-legado" data-codigo-modulo="2132">Pedido de Impressão</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Administração de Pessoal<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="submenu" data-codigo-submenu="80">
+<a>
+Formulários
+</a>
+<ul class="sub-lista-item-block">
+<a class="btn-voltar"><i class="ion-arrow-left-a"></i> Voltar</a>
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Autorizacao_para_Banco_de_Horas(20120828).doc" target="_blank" class="sistema-legado" data-codigo-modulo="2586">Autorização para Banco de Horas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Autorizacao_para_Horas_Extras(20120828).doc" target="_blank" class="sistema-legado" data-codigo-modulo="2587">Autorização para Horas Extras</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Novo Fomulário Solicitação Bolsa Estagiario_VSTP.doc" target="_blank" class="sistema-legado" data-codigo-modulo="2594">Solicitação de Bolsa de Estudo para Estagiários</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=SolicitacaoBolsaGraduacaoColegio.doc" target="_blank" class="sistema-legado" data-codigo-modulo="2601">Solicitação de Bolsa de Estudos para Graduação e Colégio</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=SolicitacaoBolsaMBA.pdf" target="_blank" class="sistema-legado" data-codigo-modulo="2602">Solicitação de Bolsa de Estudos para MBA</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</li>
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Cartilha_para_utilizacao_de_Banco_de_Horas(20120829).pdf" target="_self" class="sistema-legado" data-codigo-modulo="2588">Cartilha para utilização de Banco de Horas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Politica de Producao de Conteudo para Colaboradores Ecossistema.docx" target="_self" class="sistema-legado" data-codigo-modulo="2595">Política de Produção de Conteúdo para Colaboradores Ecossistema</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=POP COPA.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2598">Procedimentos Boas Práticas para Uso das Copas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Cobrança<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/net/Cobranca/Cobranca/Lista" target="_self" class="sistema-legado" data-codigo-modulo="891">Ação Cobrança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Colaboradores<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/net/NormasPolitica" target="_self" class="link-menu" data-codigo-modulo="2196">Normas e Política de Segurança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/programas/AssinaturaFiapCopi/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2708">Assinatura de E-mail</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa fa-dollar"></div> Financeiro<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="submenu" data-codigo-submenu="57">
+<a>
+Contabilidade
+</a>
+<ul class="sub-lista-item-block">
+<a class="btn-voltar"><i class="ion-arrow-left-a"></i> Voltar</a>
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Laudo_Descarte.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3245">Formulário Laudo Descarte</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Laudo_Doacao.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3246">Formulário Laudo Doação</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Laudo_Venda.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3247">Formulário Laudo Venda</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Manutencao_de_Bens_Manutencao.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3248">Formulário Manutenção de Bens Manutenção</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Movimentacao_de_Bens_Externa.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3249">Formulário Movimentação de Bens Externa</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Movimentacao_de_Bens_Interna.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3250">Formulário Movimentação de Bens Interna</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</li>
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa fa-wrench"></div> Gerencial<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TrocaSenhaMicrosoftTeams/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2669">Alterar Senha Microsoft Teams/E-mail/Computadores da FIAP</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Gestão de Pessoas<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/updown/IntranetEducacional/relatorio/Relatorio_transparencia_igualdade_salarial_mulheres_homens_1_Semestre_2024.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3191">Relatório de Transparência e Igualdade Salarial de Mulheres e Homens - 1º Semestre 2024</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/updown/IntranetEducacional/relatorio/Relatorio_transparencia_igualdade_salarial_mulheres_homens_1_Semestre_2025.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3199">Relatório de Transparência e Igualdade Salarial de Mulheres e Homens - 1º Semestre 2025</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/updown/IntranetEducacional/relatorio/Relatorio_transparencia_igualdade_salarial_mulheres_homens_2_Semestre_2024.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3198">Relatório de Transparência e Igualdade Salarial de Mulheres e Homens - 2º Semestre 2024</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Solicitacao_de_Vaga_COPI_FIAP.xls" target="_self" class="sistema-legado" data-codigo-modulo="2600">Formulário o para preenchimento de Vagas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/Elms/Redireciona.asp" target="_self" class="sistema-legado" data-codigo-modulo="2459">DreamSpark</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Jurídico<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=TEMPLATE JURIDICO - CONTRATO.docx" target="_self" class="sistema-legado" data-codigo-modulo="2603">Template Contratos, Parcerias, Alianças Acadêmicas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Manutenção<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/UpDown/Intranet/Download/ACESSO_APP_MANUTENCAO.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3168">Aplicativo iOS e Android</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/UpDown/Intranet/Download/MANUAL_MANUTENCAO.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3189">Manual de utilização Leankeep</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/UpDown/Intranet/Download/SLIDE_MANUTENCAO.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3190">Slide da apresentação</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Parcerias Acadêmicas/Administrativas<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/Programas/ParceriaFiap/Administrativo/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="879">Benefícios exclusivos</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Pesquisas CPA<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/IbopeFuncionario/Realizar/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2666">Realizar Pesquisa</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Recepção<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/ProgramacaoDeVisita/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2668">Cadastro de Visitas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Suporte<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/net/RedefinicaoSenha/Monitor" target="_self" class="link-menu" data-codigo-modulo="2091">Redefinição de senha</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/net/Suporte" target="_self" class="link-menu" data-codigo-modulo="2104">Chamados</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/net/Suporte/Horario" target="_self" class="link-menu" data-codigo-modulo="2105">Horário</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/Suporte/Pages/verhor.asp" target="_self" class="sistema-legado" data-codigo-modulo="2583">Horários</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/net/SolicitacaoMaker" target="_self" class="link-menu" data-codigo-modulo="2117">Solicitação Maker</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Viagens<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Formulario_Viagens_FIAP_09.2017.xls" target="_self" class="sistema-legado" data-codigo-modulo="3251">Solicitação de Viagens</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/formularioviagens/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2475">Formulário de viagens corporativas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Logística<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=FORMULARIO_DE_SOLICITACAO_DE_CORREIOS.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="3244">Solicitação de Correios</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=ManualDeExpedicao_FIAP2024.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2593">Manual de Expedição</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+<div class="item-block">
+<h1><div class="fa "></div> Telecom<span class="titulo-submenu"></span></h1>
+<ul class="lista-item-block">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=FORMULÁRIO_CONSERTOS_APARELHO_CELULAR.docx" target="_self" class="sistema-legado" data-codigo-modulo="2589">Solicitação de Conserto em Aparelho Celular</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+</ul>
+</div>
+
+                        </div>
+                        <div id="itens-menu-principal-lista" class="itens-menu visivel">
+<div class="item-block">
+  <h3 style="color:#ED145B;margin:6px 0">Monitoria</h3>
+  <a class="link-menu" href="/Salas"><li>Salas e Equipamentos</li></a>
+  <a class="link-menu" href="/Atendimento"><li>Atendimento ao Aluno</li></a>
+</div>
+
+                            <ul class="menu-lista-formatada">
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-266">
+    <i class="fa "></i> MoviDesk
+  </button>
+  <ul class="itens-do-grupo" id="grupo-266">
+<li class="modulo-menu">
+<a href="/intranet3/programas/movidesk/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2518">Chamados</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-267">
+    <i class="fa "></i> Retomada
+  </button>
+  <ul class="itens-do-grupo" id="grupo-267">
+<li class="modulo-menu">
+<a href="/intranet3/programas/RetomadaQuestionarioDiario/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2565">Questionário Diário</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-271">
+    <i class="fa "></i> Compras
+  </button>
+  <ul class="itens-do-grupo" id="grupo-271">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Politica_de_Compras_Ecossistema_2025_04_03.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2596">Política de Compras do Ecossistema</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-269">
+    <i class="fa "></i> Formulários e Políticas
+  </button>
+  <ul class="itens-do-grupo" id="grupo-269">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=FORMULARIO_DE_BAIXA_VENDA_DOACAO_SUCATEAMENTO_ROUBO.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="2590">Formuláro de Autorização de Doação, Venda, Sucateamento e Roubo</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=FORMULARIO_DE_TRANSFERENCIA_EXTERNA_INTERNA.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="2591">Formuláro de Autorização de Transferência Externa e Interna</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=FORMULARIO_MANUTENCAO_DE_BENS.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="2592">Formuláro de Autorização Reparo e Manutenção de Ativos</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Politicas_e_Procedimentos_Ativo_Imobilizado_FIAP_v2.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2597">Políticas e Procedimentos Ativo Imobilizado</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=ProcedimentoInternoAtivoFixo_FIAP_17_02_2023.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2599">Apresentação - Políticas e Procedimentos Ativo Imobilizado</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-243">
+    <i class="fa fa-institution"></i> Políticas e Normas
+  </button>
+  <ul class="itens-do-grupo" id="grupo-243">
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-01_Norma_Uso_Email.pdf" target="_self" class="link-menu" data-codigo-modulo="2375">Norma de Uso de E-mail</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-02_Norma_Uso_Internet.pdf" target="_self" class="link-menu" data-codigo-modulo="2376">Norma de Uso de Internet</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-03_Norma_Boas_Praticas_Segurança.pdf" target="_self" class="link-menu" data-codigo-modulo="2377">Norma de Boas Práticas de Segurança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-04_Norma_Gestão_de_acessos.pdf" target="_self" class="link-menu" data-codigo-modulo="2378">Norma de Gestão de Acessos</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-NRM-05_Norma_Notificação_violações_segurança.pdf" target="_self" class="link-menu" data-codigo-modulo="2379">Norma de Notificação de Violações de Segurança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://intranet.fiap.com.br/Updown/Intranet/Download/FPVSTP-PSI-01_FIAP_Politica_Seguranca_da_Informacao.pdf" target="_self" class="link-menu" data-codigo-modulo="2380">Política de Segurança da Informação</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="https://fiapupdown.s3.amazonaws.com/DocumentosColaborador/Politica%20de%20Compras%20Ecossistema_2025-04-03.pdf?AWSAccessKeyId=AKIAJ5QBKRMKQIUZ5SEQ&amp;Expires=1807113540&amp;Signature=cwFfdUJgXaQgIeVgmAhO7CyfnVE%3D" target="_self" class="link-menu" data-codigo-modulo="2391">Politica de Compras Ecossistema</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-224">
+    <i class="fa fa-external-link"></i> Acesso Alura
+  </button>
+  <ul class="itens-do-grupo" id="grupo-224">
+<li class="modulo-menu">
+<a href="/net/AcessoAlura" target="_self" class="link-menu" data-codigo-modulo="2311">Acesso Alura</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-179">
+    <i class="fa "></i> Gestão de Espaços
+  </button>
+  <ul class="itens-do-grupo" id="grupo-179">
+<li class="modulo-menu">
+<a href="/net/MapeamentoLocacao" target="_self" class="link-menu" data-codigo-modulo="2177">Locações</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-166">
+    <i class="fa fa-check"></i> Next
+  </button>
+  <ul class="itens-do-grupo" id="grupo-166">
+<li class="modulo-menu">
+<a href="/net/iframe?url=/php/next-ingresso-cliente" target="_self" class="link-menu" data-codigo-modulo="3271">Comprar Convites NEXT 2025</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-159">
+    <i class="fa fa-print"></i> Print Center
+  </button>
+  <ul class="itens-do-grupo" id="grupo-159">
+<li class="modulo-menu">
+<a href="/programas/integracaofulltec/default.asp?o=nova" target="_self" class="sistema-legado" data-codigo-modulo="2132">Pedido de Impressão</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-78">
+    <i class="fa "></i> Administração de Pessoal
+  </button>
+  <ul class="itens-do-grupo" id="grupo-78">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Cartilha_para_utilizacao_de_Banco_de_Horas(20120829).pdf" target="_self" class="sistema-legado" data-codigo-modulo="2588">Cartilha para utilização de Banco de Horas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Politica de Producao de Conteudo para Colaboradores Ecossistema.docx" target="_self" class="sistema-legado" data-codigo-modulo="2595">Política de Produção de Conteúdo para Colaboradores Ecossistema</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=POP COPA.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2598">Procedimentos Boas Práticas para Uso das Copas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+Formulários
+<li class="submenu">
+  <ul class="itens-do-submenu" id="submenu-78-80">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Autorizacao_para_Banco_de_Horas(20120828).doc" target="_blank" class="sistema-legado" data-codigo-modulo="2586">Autorização para Banco de Horas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Autorizacao_para_Horas_Extras(20120828).doc" target="_blank" class="sistema-legado" data-codigo-modulo="2587">Autorização para Horas Extras</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Novo Fomulário Solicitação Bolsa Estagiario_VSTP.doc" target="_blank" class="sistema-legado" data-codigo-modulo="2594">Solicitação de Bolsa de Estudo para Estagiários</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=SolicitacaoBolsaGraduacaoColegio.doc" target="_blank" class="sistema-legado" data-codigo-modulo="2601">Solicitação de Bolsa de Estudos para Graduação e Colégio</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=SolicitacaoBolsaMBA.pdf" target="_blank" class="sistema-legado" data-codigo-modulo="2602">Solicitação de Bolsa de Estudos para MBA</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-87">
+    <i class="fa "></i> Cobrança
+  </button>
+  <ul class="itens-do-grupo" id="grupo-87">
+<li class="modulo-menu">
+<a href="/net/Cobranca/Cobranca/Lista" target="_self" class="sistema-legado" data-codigo-modulo="891">Ação Cobrança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-8">
+    <i class="fa "></i> Colaboradores
+  </button>
+  <ul class="itens-do-grupo" id="grupo-8">
+<li class="modulo-menu">
+<a href="/net/NormasPolitica" target="_self" class="link-menu" data-codigo-modulo="2196">Normas e Política de Segurança</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/programas/AssinaturaFiapCopi/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2708">Assinatura de E-mail</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-14">
+    <i class="fa fa-dollar"></i> Financeiro
+  </button>
+  <ul class="itens-do-grupo" id="grupo-14">
+Contabilidade
+<li class="submenu">
+  <ul class="itens-do-submenu" id="submenu-14-57">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Laudo_Descarte.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3245">Formulário Laudo Descarte</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Laudo_Doacao.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3246">Formulário Laudo Doação</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Laudo_Venda.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3247">Formulário Laudo Venda</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Manutencao_de_Bens_Manutencao.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3248">Formulário Manutenção de Bens Manutenção</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Movimentacao_de_Bens_Externa.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3249">Formulário Movimentação de Bens Externa</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=Formulario_Movimentacao_de_Bens_Interna.doc" target="_blank" class="sistema-legado" data-codigo-modulo="3250">Formulário Movimentação de Bens Interna</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-1">
+    <i class="fa fa-wrench"></i> Gerencial
+  </button>
+  <ul class="itens-do-grupo" id="grupo-1">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TrocaSenhaMicrosoftTeams/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2669">Alterar Senha Microsoft Teams/E-mail/Computadores da FIAP</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-67">
+    <i class="fa "></i> Gestão de Pessoas
+  </button>
+  <ul class="itens-do-grupo" id="grupo-67">
+<li class="modulo-menu">
+<a href="/updown/IntranetEducacional/relatorio/Relatorio_transparencia_igualdade_salarial_mulheres_homens_1_Semestre_2024.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3191">Relatório de Transparência e Igualdade Salarial de Mulheres e Homens - 1º Semestre 2024</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/updown/IntranetEducacional/relatorio/Relatorio_transparencia_igualdade_salarial_mulheres_homens_1_Semestre_2025.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3199">Relatório de Transparência e Igualdade Salarial de Mulheres e Homens - 1º Semestre 2025</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/updown/IntranetEducacional/relatorio/Relatorio_transparencia_igualdade_salarial_mulheres_homens_2_Semestre_2024.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3198">Relatório de Transparência e Igualdade Salarial de Mulheres e Homens - 2º Semestre 2024</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Solicitacao_de_Vaga_COPI_FIAP.xls" target="_self" class="sistema-legado" data-codigo-modulo="2600">Formulário o para preenchimento de Vagas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/Elms/Redireciona.asp" target="_self" class="sistema-legado" data-codigo-modulo="2459">DreamSpark</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-114">
+    <i class="fa "></i> Jurídico
+  </button>
+  <ul class="itens-do-grupo" id="grupo-114">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=TEMPLATE JURIDICO - CONTRATO.docx" target="_self" class="sistema-legado" data-codigo-modulo="2603">Template Contratos, Parcerias, Alianças Acadêmicas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-71">
+    <i class="fa "></i> Manutenção
+  </button>
+  <ul class="itens-do-grupo" id="grupo-71">
+<li class="modulo-menu">
+<a href="/UpDown/Intranet/Download/ACESSO_APP_MANUTENCAO.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3168">Aplicativo iOS e Android</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/UpDown/Intranet/Download/MANUAL_MANUTENCAO.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3189">Manual de utilização Leankeep</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/UpDown/Intranet/Download/SLIDE_MANUTENCAO.pdf" target="_self" class="sistema-legado" data-codigo-modulo="3190">Slide da apresentação</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-46">
+    <i class="fa "></i> Parcerias Acadêmicas/Administrativas
+  </button>
+  <ul class="itens-do-grupo" id="grupo-46">
+<li class="modulo-menu">
+<a href="/Programas/ParceriaFiap/Administrativo/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="879">Benefícios exclusivos</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-76">
+    <i class="fa "></i> Pesquisas CPA
+  </button>
+  <ul class="itens-do-grupo" id="grupo-76">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/IbopeFuncionario/Realizar/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2666">Realizar Pesquisa</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-64">
+    <i class="fa "></i> Recepção
+  </button>
+  <ul class="itens-do-grupo" id="grupo-64">
+<li class="modulo-menu">
+<a href="/intranet3/Programas/ProgramacaoDeVisita/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2668">Cadastro de Visitas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-63">
+    <i class="fa "></i> Suporte
+  </button>
+  <ul class="itens-do-grupo" id="grupo-63">
+<li class="modulo-menu">
+<a href="/net/RedefinicaoSenha/Monitor" target="_self" class="link-menu" data-codigo-modulo="2091">Redefinição de senha</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/net/Suporte" target="_self" class="link-menu" data-codigo-modulo="2104">Chamados</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/net/Suporte/Horario" target="_self" class="link-menu" data-codigo-modulo="2105">Horário</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/Programas/Suporte/Pages/verhor.asp" target="_self" class="sistema-legado" data-codigo-modulo="2583">Horários</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/net/SolicitacaoMaker" target="_self" class="link-menu" data-codigo-modulo="2117">Solicitação Maker</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-265">
+    <i class="fa "></i> Viagens
+  </button>
+  <ul class="itens-do-grupo" id="grupo-265">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=Formulario_Viagens_FIAP_09.2017.xls" target="_self" class="sistema-legado" data-codigo-modulo="3251">Solicitação de Viagens</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/formularioviagens/default.asp" target="_self" class="sistema-legado" data-codigo-modulo="2475">Formulário de viagens corporativas</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-270">
+    <i class="fa "></i> Logística
+  </button>
+  <ul class="itens-do-grupo" id="grupo-270">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=FORMULARIO_DE_SOLICITACAO_DE_CORREIOS.xlsx" target="_self" class="sistema-legado" data-codigo-modulo="3244">Solicitação de Correios</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=ManualDeExpedicao_FIAP2024.pdf" target="_self" class="sistema-legado" data-codigo-modulo="2593">Manual de Expedição</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+<li class="grupo">
+  <button class="toggle-grupo" data-target="grupo-268">
+    <i class="fa "></i> Telecom
+  </button>
+  <ul class="itens-do-grupo" id="grupo-268">
+<li class="modulo-menu">
+<a href="/intranet3/programas/TemplatesFormularios/default.asp?filename=FORMULÁRIO_CONSERTOS_APARELHO_CELULAR.docx" target="_self" class="sistema-legado" data-codigo-modulo="2589">Solicitação de Conserto em Aparelho Celular</a><span class="add-favoritos" data-favorito="False"><i class="fa fa-star-o"></i></span>
+</li>
+
+  </ul>
+</li>
+</ul>
+
+                        </div>
+                    </li>
+                </ul>
+
+
+                <ul class="lista-itens-menu-bottom">
+                    <li id="menu-favoritos" class="js-troca-menu main-menu-principal" style="display: none;">
+                        <h1><i class="fa fa-star text-star"></i> Meus Favoritos <span id="quantidade-favoritos"></span></h1>
+
+                        <h2 id="texto-favoritos-menu-favoritos">Clique na <i class="fa fa-star-o" style="color: #d6b70e;"></i> em algum sistema do menu para adicioná-lo aos seus favoritos</h2>
+                        <div id="itens-menu-favoritos"><div id="itens-menu-principal-lista" class="itens-menu visivel">
+                            <ul class="menu-lista-formatada">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+
+                        </div></div>
+                    </li>
+                    <li id="menu-sair" class="js-troca-menu main-sair-menu-principal" style="display: none;">
+                        <h2>Deseja realmente sair da intranet?</h2>
+                        <a href="/sair">Sair</a>
+                        <a class="js-fecha-menu">Cancelar</a>
+                    </li>
+                </ul>
+            </section>
+
+            <div class="container content">
+                <header id="header">
+                    <a class="btn-open-menu-principal"><i class="fa fa-bars"></i> menu</a>
+                    <a href="/home" class="logo-menu"><img src="/Content/images/logo-admin-copifiap.png" class="logo-intranet"></a>
+                    <ul class="lista-header-right">
+                        <li>
+                            <div id="morphsearch" class="morphsearch">
+                                <input id="txt-pesquisa-header" class="morphsearch-input" type="search" style="font-size: 26px !important;">
+                            </div>
+                        </li>
+                        <li>
+                            <a href="/usuario/perfil">
+                                <img src="/Content/images/usuario-padrao.png" class="img-user"> Monitoria
+                            </a>
+                        </li><!--/ .user-menu -->
+                    </ul>
+                </header>
+                
+
+<main>
+    @RenderBody()
+</main>
+    <script src="/Scripts/jquery-1.9.1.min.js"></script>
+    <script src="/Scripts/bootstrap.min.js"></script>
+    <script src="/Scripts/jquery-ui.min.js"></script>
+    <script src="/Scripts/scripts.js"></script>
     @RenderSection("scripts", required: false)
 </body>
 </html>
