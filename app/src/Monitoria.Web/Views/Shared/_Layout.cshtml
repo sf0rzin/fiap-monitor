@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title · Painel da Monitoria | FIAP</title>
+    <link href="@Url.Content("~/Content/css/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/css/tema-fiap.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/css/style-fiap.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/css/monitoria.css")" rel="stylesheet" />
+</head>
+<body>
+    <header class="mon-topbar">
+        <div class="mon-topbar-inner">
+            <a href="@Url.Content("~/")" class="mon-brand">
+                <img src="@Url.Content("~/Content/images/logo-fiap-intranet.png")" alt="FIAP" height="34" />
+                <span>Intranet · <strong>Monitoria</strong></span>
+            </a>
+            <nav class="mon-nav">
+                <a href="@Url.Content("~/salas")">Salas e Equipamentos</a>
+                <a href="@Url.Content("~/atendimento")">Atendimento ao Aluno</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mon-main">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="mon-footer">
+        <div class="container">Painel da Monitoria — FIAP · uso interno</div>
+    </footer>
+
+    <script src="@Url.Content("~/Scripts/jquery-1.9.1.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap.min.js")"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

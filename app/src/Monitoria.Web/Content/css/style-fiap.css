@@ -1,0 +1,782 @@
+@font-face {
+    font-family: 'gotham_htf_bold';
+    src: url("../fonts/gothamhtf-bold-webfont.eot");
+    src: url("../fonts/gothamhtf-bold-webfont.eot?#iefix") format("embedded-opentype"), url("../fonts/gothamhtf-bold-webfont.woff") format("woff"), url("../fonts/gothamhtf-bold-webfont.ttf") format("truetype"), url("../fonts/gothamhtf-bold-webfont.svg#gotham_htfbold") format("svg");
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'gotham_htf_medium';
+    src: url("../fonts/gothamhtf-medium-webfont.eot");
+    src: url("../fonts/gothamhtf-medium-webfont.eot?#iefix") format("embedded-opentype"), url("../fonts/gothamhtf-medium-webfont.woff") format("woff"), url("../fonts/gothamhtf-medium-webfont.ttf") format("truetype"), url("../fonts/gothamhtf-medium-webfont.svg#gotham_htfmedium") format("svg");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'gotham_htf_light';
+    src: url("../fonts/gothamhtf-light-webfont.eot");
+    src: url("../fonts/gothamhtf-light-webfont.eot?#iefix") format("embedded-opentype"), url("../fonts/gothamhtf-light-webfont.woff") format("woff"), url("../fonts/gothamhtf-light-webfont.ttf") format("truetype"), url("../fonts/gothamhtf-light-webfont.svg#gotham_htflight") format("svg");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'gotham_htf_book';
+    src: url("../fonts/gothamhtf-book-webfont.eot");
+    src: url("../fonts/gothamhtf-book-webfont.eot?#iefix") format("embedded-opentype"), url("../fonts/gothamhtf-book-webfont.woff") format("woff"), url("../fonts/gothamhtf-book-webfont.ttf") format("truetype"), url("../fonts/gothamhtf-book-webfont.svg#gotham_htfbook") format("svg");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'gotham_htf_bookitalic';
+    src: url("../fonts/gothamhtf-bookitalic-webfont.eot");
+    src: url("../fonts/gothamhtf-bookitalic-webfont.eot?#iefix") format("embedded-opentype"), url("../fonts/gothamhtf-bookitalic-webfont.woff") format("woff"), url("../fonts/gothamhtf-bookitalic-webfont.ttf") format("truetype"), url("../fonts/gothamhtf-bookitalic-webfont.svg#gotham_htfbook_italic") format("svg");
+    font-weight: normal;
+    font-style: italic;
+}
+
+input[type="checkbox"] {
+    vertical-align: middle;
+    margin-top: -0.5px;
+}
+
+body {
+    /*scrollbar-face-color: #ebebeb;
+    scrollbar-highlight-color: #ffffff;
+    scrollbar-shadow-color: #d1d1d1;
+    scrollbar-3dlight-color: #d1d1d1;
+    scrollbar-arrow-color: #3e3e3e;
+    scrollbar-track-color: #e3e3e3;
+    scrollbar-darkshadow-color: gray;*/
+    padding: 0;
+    margin: 0;
+    background-color: #efefef;
+    font-family: 'gotham_htf_book';
+    line-height: 1.75;
+}
+
+a {
+    color: #ea0562;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.box b {
+    font-family: 'gotham_htf_bold';
+}
+
+select,
+input,
+textarea {
+    font-size: 11px;
+    color: #333333;
+    font-family: gotham_htf_book;
+    background: #eee;
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    height: 35px;
+}
+
+input[type="checkbox"],
+input[type="radio"]{
+    height: initial !important;
+}
+
+plaintext {
+    background-color: red;
+}
+
+/* Bloco */
+.box {
+    background: #fff;
+    padding: 10px;
+    border-top: 2px solid transparent;
+    margin-bottom: 20px;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    -ms-border-radius: 3px;
+    border-radius: 3px;
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+    width: 95%;
+    margin: 20px auto;
+}
+
+.box-filtro{
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.box-filtro select{
+    width: 100%;
+}
+
+/* Titulos */
+/*.titu-bread {
+    text-transform: uppercase !important;
+    font: 18px "gotham_htf_light";
+    background: #fff;
+    padding: 15px !important;
+    margin: 0 0 20px 0 !important;
+    box-shadow: 0px 2px 0px #e1e1e8;
+    width: 100% !important;
+    float: initial !important;
+    font-size: 18px !important;
+    background-image: none !important;
+    height: initial !important;
+}
+*/
+.titu-breadcrumb,
+h1 {
+    text-transform: uppercase; 
+    font: 18px "gotham_htf_light"; 
+    padding: 15px 0; margin: 20px; 
+    box-shadow: 0 1px 0 #fff; 
+    box-shadow: 0 1px 0 #fff; 
+    -moz-box-shadow: 0 1px 0 #fff; 
+    -webkit-box-shadow: 0 1px 0 rgba(255,255,255,0.34); 
+    border-bottom: 1px solid #d4d4d4;
+}
+
+.titu-breadcrumb b,
+h1 b {
+    font-weight: normal;
+}
+
+h4 {
+    text-transform: uppercase;
+    font: 18px "gotham_htf_book";
+    color: #333;
+    border-left: 5px solid #ea0562;
+    padding-left: 15px;
+    margin-bottom: 20px;
+    margin-top: 10px;
+    text-align: left !important;
+}
+
+
+/* Geral */
+.v,
+.tituloSistema {
+    font-family: verdana;
+}
+
+.f9 {
+    font-size: 9px;
+}
+
+.f11,
+body,
+td {
+    font-size: 11px;
+        line-height: 18px;
+}
+
+.f12,
+.tituloSistema {
+    font-size: 12px;
+}
+
+.bold,
+.tituloSistema {
+    font-weight: bold;
+}
+
+.under0 {
+    text-decoration: none;
+}
+
+.under0:hover {
+    text-decoration: underline;
+    color: #4a1717;
+}
+
+.wh {
+    color: white;
+}
+
+.bl {
+    color: black
+}
+
+.b2 {
+    color: #9e4545;
+}
+
+.sistema {
+    color: #5d5d5d;
+    padding-left: 2px;
+}
+
+.tituloSistema {
+    color: #333333;
+    text-transform: capitalize;
+    width: 100%;
+    text-align: left;
+    padding: 2px 0px 5px 20px;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-position: 8 10;
+    background-image: url('https://intranet.fiap.com.br/imagens/design-modulo/seta3.gif');
+}
+
+.itemsistema {
+    padding-left: 12px;
+}
+
+.btn{
+    color: #000;
+    background: #fff;
+    margin: 0 0 5px 5px;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: inline-block;
+    text-transform: uppercase;
+    font: 12px "gotham_htf_medium";
+    border: 3px solid #000;
+    vertical-align: initial;
+    transition: all 400ms;
+}
+.btn-full{
+    border-color: #ea0562 !important;
+    background: #ea0562 !important;
+    color: #fff !important;
+}
+.btn-full:hover{
+    color: #000 !important;
+}
+/* Table */
+td {
+    padding: 8px 10px;
+    font-size: 13px !important;
+}
+
+.listaheader {
+    background: transparent;
+    color: #000;
+    font: 13px "gotham_htf_bold" !important;
+}
+
+tr.listaheader th {
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+}
+
+tr[bgcolor="#FFFFFF"] td,
+tr[bgcolor="#f4f4f4"] td,
+.listaitem td,
+.listaitemcolor td {
+    padding: 8px 10px;
+}
+
+tr[bgcolor="#f4f4f4"],
+.listaitem {
+    background-color: #efefef;
+}
+
+.listaitemcolor {
+    background-color: #ddd;
+}
+
+.listaitemselecionada {
+    background-color: #c8c8c8;
+}
+
+.input_texto {
+    border-right: 1px silver solid;
+    border-top: 1px silver solid;
+    font-size: 10px;
+    border-left: 2px #666666 solid;
+    color: #silver;
+    border-bottom: 1px #666666 solid
+}
+
+.input_button {
+    border-right: white thin groove;
+    border-top: white thin groove;
+    font-size: 10px;
+    border-left: white thin groove;
+    color: #333333;
+    border-bottom: white thin groove;
+    font-family: arial;
+    background-color: #f9f9f9;
+}
+
+.tituloficha {
+    padding-left: 8px;
+    color: #444444;
+    padding-top: 10px;
+    font-family: gotham_htf_bold;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.titulocoluna {
+    color: white;
+    font-family: 'verdana, arial'
+}
+
+.corfundotabela {
+    background-color: #ffffff
+}
+
+.corbordatabela {
+    background-color: #b05959
+}
+
+.listaheaderclean {
+    font-weight: bold;
+    font-size: 11px;
+    color: #3333cc;
+    font-family: arial;
+    background-color: #999999;
+}
+
+form {
+    margin: 0px;
+}
+
+#bntVoltar {
+    color: red;
+}
+
+#aviso {
+    color: red;
+    font-weight: bold;
+    font-size: 12px;
+    text-align: center;
+    padding-top: 10px;
+}
+
+input[type="submit"],
+input[type="button"],
+.BOT {
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+    -ms-border-radius: 0;
+    border-radius: 0;
+    displaY: inline-block;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: inline-block;
+    text-transform: uppercase;
+    font: 12px "gotham_htf_medium";
+    border: 3px solid transparent;
+    vertical-align: initial;
+    transition: all 400ms;
+}
+
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.BOT:hover{
+    border: 3px solid #ea0562;
+    background: none !important;
+}
+
+input[type="submit"],
+input[type="button"],
+.S1,
+.S2,
+.S3,
+.S4,
+.S5,
+.S6,
+.S7 {
+    color: #333;
+    background: transparent;
+    border-color: #000;
+}
+
+.S7_RED,
+.S6_RED,
+.S5_RED,
+.S4_RED,
+.S3_RED,
+.S2_RED,
+.S1_RED {
+    background: transparent;
+    border-color: #d9534f;
+    color: #333;
+}
+
+.S7_BLUE,
+.S6_BLUE,
+.S5_BLUE,
+.S4_BLUE,
+.S3_BLUE,
+.S2_BLUE,
+.S1_BLUE {
+    background: transparent;
+    border-color: #0073b7;
+    color: #333;
+}
+
+.S7_YELLOW,
+.S6_YELLOW,
+.S5_YELLOW,
+.S4_YELLOW,
+.S3_YELLOW,
+.S2_YELLOW,
+.S1_YELLOW {
+    background: transparent;
+    border-color: #f0ad4e;
+    color: #333;
+}
+
+.S7_WHITE,
+.S6_WHITE,
+.S5_WHITE,
+.S4_WHITE,
+.S3_WHITE,
+.S2_WHITE,
+.S1_WHITE {
+    background: transparent;
+    border-color: #000;
+    color: #333;
+}
+
+.ACCORDION_HEADER {
+    BORDER-RIGHT: 0px;
+    PADDING-RIGHT: 4px;
+    BORDER-TOP: 0px;
+    PADDING-LEFT: 4px;
+    PADDING-BOTTOM: 4px;
+    FONT: bolder 9px VERDANA;
+    TEXT-TRANSFORM: uppercase;
+    BORDER-LEFT: 0px;
+    COLOR: #444444;
+    PADDING-TOP: 4px;
+    BORDER-BOTTOM: 0px;
+    HEIGHT: 21px
+}
+
+.H_WHITE {
+    BACKGROUND-IMAGE: url(../IMAGENS/ACCORDION/HEADER_ACCORDION_WHITE.GIF);
+}
+
+.H_RED {
+    BACKGROUND-IMAGE: url(../IMAGENS/ACCORDION/HEADER_ACCORDION_RED.GIF);
+}
+
+.H_BLUE {
+    BACKGROUND-IMAGE: url(../IMAGENS/ACCORDION/HEADER_ACCORDION_BLUE.GIF);
+}
+
+.H_YELLOW {
+    BACKGROUND-IMAGE: url(../IMAGENS/ACCORDION/HEADER_ACCORDION_YELLOW.GIF);
+}
+
+.H_SILVER {
+    BACKGROUND-IMAGE: url(../IMAGENS/ACCORDION/HEADER_ACCORDION_SILVER.GIF);
+}
+
+.table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    border: 1px solid #ccc !important;
+}
+
+.table td {
+    border: 0px solid #CACACA !important;
+}
+
+#MenuAbas TABLE {
+    margin-bottom: -1px;
+    FONT-SIZE: 11px;
+    FLOAT: left;
+    FONT-FAMILY: arial
+}
+
+#MenuAbas A {
+    COLOR: #444444;
+    TEXT-DECORATION: none
+}
+
+#MenuAbas A:hover {
+    COLOR: #888888;
+    TEXT-DECORATION: none
+}
+
+.abaSelecionado td,
+.abaPadrao td {
+    padding: 0;
+}
+
+.abaPadrao DIV {
+    border-top: 2px solid transparent;
+    border-left: 1px solid transparent;
+    border-right: 1px solid transparent;
+    color: #EA0562;
+    font-size: 13px;
+    padding: 10px 15px;
+}
+
+.abaPadrao DIV:hover{
+    color: #000;
+}
+
+.abaSelecionado DIV {
+    background: #FFF;
+    border-top: 2px solid #707070;
+    border-left: 1px solid #F4F4F4;
+    border-right: 1px solid #F4F4F4;
+    padding: 10px 15px;
+    font-size: 13px;
+}
+
+.divTab {
+    PADDING-RIGHT: 10px;
+    DISPLAY: none;
+    PADDING-LEFT: 10px;
+    PADDING-BOTTOM: 10px;
+    WIDTH: 100%;
+    PADDING-TOP: 10px
+}
+
+.tabspacer {
+    WIDTH: 4px;
+    BORDER-BOTTOM: #cacaca 1px solid
+}
+
+.selectedtab {
+    BORDER-RIGHT: #cacaca 1px solid;
+    BORDER-TOP: #cacaca 1px solid;
+    FONT-WEIGHT: bold;
+    BORDER-LEFT: #cacaca 1px solid;
+    BORDER-BOTTOM: 0px
+}
+
+.tablink {
+    PADDING-RIGHT: 2px;
+    PADDING-LEFT: 7px;
+    FONT-SIZE: 83%;
+    PADDING-BOTTOM: 2px;
+    PADDING-TOP: 2px;
+    BORDER-BOTTOM: #cacaca 1px solid
+}
+
+.tab {
+    PADDING-RIGHT: 15px;
+    PADDING-LEFT: 15px;
+    FONT-SIZE: 82%;
+    PADDING-BOTTOM: 0px;
+    CURSOR: hand;
+    COLOR: #676767;
+    PADDING-TOP: 0px;
+    TEXT-ALIGN: center;
+    TEXT-DECORATION: none;
+    empty-cells: show;
+    CURSOR: pointer;
+}
+
+.unselectedtab {
+    BORDER-RIGHT: #cacaca 1px solid;
+    BORDER-TOP: #cacaca 1px solid;
+    BORDER-LEFT: #cacaca 1px solid;
+    COLOR: #000000;
+    BORDER-BOTTOM: #cacaca 1px solid;
+    BACKGROUND-COLOR: #ededed
+}
+
+.div_fixa {
+    font-weight: bold;
+    padding-top: 4px;
+    height: 23px;
+    width: 250px;
+    text-align: center;
+    margin: 0 auto;
+    left: 50%;
+    margin-left: -125px;
+    position: fixed;
+    *position: absolute;
+    background-color: #FAD163;
+    top: expression( ( 0+( ignoreMe document.documentElement.scrollTop ? document.documentElement.scrollTop: document.body.scrollTop)) + 'px');
+}
+
+
+/* Table */
+.table,
+#tableFiltro{
+    background: transparent;
+    border-spacing: 0;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+thead {
+    font-size: 12px;
+    text-transform: uppercase;
+    font-family: 'gotham_htf_bold';
+}
+
+.table th,
+.table td,
+#tableFiltro th,
+#tableFiltro td {
+    border: 0px solid #CACACA;
+}
+
+.table th,
+#tableFiltro th {
+    border-bottom: 1px solid #ddd;
+    padding: 8px 10px;
+}
+
+.table tr:nth-child(odd),
+.table tr:nth-child(odd) td,
+#tableFiltro tr:nth-child(odd),
+#tableFiltro tr:nth-child(odd) td {
+    background-color: #efefef !important;
+}
+.table tr:nth-child(even),
+.table tr:nth-child(even) td,
+#tableFiltro tr:nth-child(even),
+#tableFiltro tr:nth-child(even) td {
+    background-color: #ffffff !important;
+}
+
+img[src="imagens/botaoPrimeiro3.gif"],
+img[src="imagens/botaoPrimeiroOff3.gif"],
+img[src="imagens/botaoProximo3.gif"],
+img[src="imagens/botaoProximoOff3.gif"],
+img[src="imagens/botaoUltimo3.gif"],
+img[src="imagens/botaoUltimoOff3.gif"],
+img[src="imagens/botaoAnterior3.gif"],
+img[src="imagens/botaoAnteriorOff3.gif"] {
+    margin: 0 -1px;
+  vertical-align: middle !important;
+}
+
+body > .tituloSistema,
+#esconde > .tituloSistema {
+  background: none;
+  display: block;
+  text-transform: uppercase;
+  font: 18px "gotham_htf_light";
+  background: #fff;
+  padding: 15px !important;
+  margin: 0 0 20px 0 !important;
+  box-shadow: 0px 2px 0px #e1e1e8;
+}
+
+/* print */
+
+@media print {
+    header {
+        display: none;
+    }
+
+    table {
+        text-align: left !important;
+    }
+
+    table tr {
+        border: 1px solid #000;
+    }
+
+    table td {
+        text-align: left !important;
+    }
+}
+
+
+
+[style*="color:Blue"],
+[style*="color:blue"] {
+    color: #ea0562 !important;
+}
+
+caption,
+.table_caption,
+.texto_secao[style="font-size:12px;text-align:center;"] {
+    background-color: #f0f7fd;
+    border: none;
+    border-bottom: 5px solid #d0e3f0;
+    color: #3A87AD;
+    margin: 20px 0;
+    padding: 15px 30px 15px 15px;
+    font: 15px "gotham_htf_bold" !important;
+    text-transform: uppercase;
+}
+
+
+.table-titulo,
+div[style="background-color:#d0e3f0;padding:10px;margin-bottom:5px;padding-left:5px;"],
+div[style="background-color:ffe4b5;padding:2px;margin-top:5px;padding-left:5px;"],
+div[style="background-color:ffe4b5;padding:2px;margin-bottom:5px;padding-left:5px;"],
+b[style="font-size:12pt;"] {
+    background: none !important;
+    text-transform: uppercase !important;
+    font: 16px "gotham_htf_book" !important;
+    color: #ea0562 !important;
+    margin-top: 20px !important;
+    margin-bottom: 10px !important;
+    padding: 0 !important;
+}
+
+div[style="background-color:#d0e3f0;padding:10px;margin-bottom:5px;padding-left:5px;"] b,
+div[style="background-color:ffe4b5;padding:2px;margin-top:5px;padding-left:5px;"] b,
+div[style="background-color:ffe4b5;padding:2px;margin-bottom:5px;padding-left:5px;"] b {
+    font: 16px "gotham_htf_book" !important;
+}
+
+div[style="float:right;margin-right:15px;"] {
+    margin-right: 2.5% !important;
+    margin-top: 15px !important;
+}
+
+td[style="background-image:url('imagens/aba1/linha.gif');background-repeat:repeat-x;background-position:bottom;"] {
+    background: none !important;
+    border-bottom: 1px solid #f4f4f4;
+    padding: 0 !important;
+}
+
+.fundo2 {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.fundo2 td {
+    margin: 0 -1px !important;
+    padding: 0 !important;
+}
+
+.fundo2 table a[href*="javascript:fPagina"],
+.fundo2 table a[href*="./"],
+.fundo2 table b {
+    position: relative;
+    float: left;
+    padding: 6px 12px;
+    margin: 0 -1px;
+    line-height: 15px;
+    color: #ea0562;
+    text-decoration: none;
+    background-color: #fff;
+    border: 1px solid #ddd;
+}
+
+.fundo2 table b {
+    background: rgba(204, 204, 204, 0.39);
+    border-color: #ccc;
+    font-family: 'gotham_htf_book';
+    font-weight: normal;
+    font-size: 13px !important;
+}
+
+.fundo2 table a[href*="javascript:fPagina"] font {
+    color: inherit;
+}
+
+hr[color="#000000"] {
+    display: none;
+}
+
+.table-borderless td {
+    border: none !important;
+}
