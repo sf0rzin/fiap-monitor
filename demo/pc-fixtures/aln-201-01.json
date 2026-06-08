@@ -1,0 +1,13 @@
+{
+  "hostname": "ALN-201-01",
+  "ip": "10.3.21.101",
+  "mac": "02:00:0a:03:15:65",
+  "disco_livre_gb": 175.0,
+  "usuario_logado": "aluno",
+  "componentes": [
+    { "tipo": "ram", "identificador": "RAM-8GB-SN-AAA111" },
+    { "tipo": "ram", "identificador": "RAM-8GB-SN-BBB222" },
+    { "tipo": "disco", "identificador": "SSD-256-SN-CCC333" },
+    { "tipo": "gpu", "identificador": "IGPU-INTEL-UHD" }
+  ]
+}
