@@ -1,13 +1,24 @@
 @model Monitoria.Web.Models.SalaDetalhe
 @{ ViewBag.Title = "Sala " + Model.Sala.Numero; }
 
+@if (TempData["flash"] != null)
+{
+    <div class="mon-flash">@TempData["flash"]</div>
+}
+
 <div class="mon-pagehead">
     <a href="@Url.Action("Index", "Salas")" class="mon-back">&larr; Salas</a>
     <h1>Sala @Model.Sala.Numero <small class="mon-muted">· Andar @Model.Sala.AndarNumero</small></h1>
     <p class="mon-muted">@Model.Sala.NetblockCidr · professor em @Model.Sala.IpProfessor</p>
     <div class="mon-actions">
-        <button class="btn mon-btn" onclick="return acaoSala('Ligar todos (WoL)')">&#9211; Ligar todos (WoL)</button>
-        <button class="btn btn-default" onclick="return acaoSala('Desligar todos')">&#9096; Desligar todos</button>
+        @using (Html.BeginForm("Ligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
+        {
+            <button class="btn mon-btn" type="submit">&#9211; Ligar todos (WoL)</button>
+        }
+        @using (Html.BeginForm("Desligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
+        {
+            <button class="btn btn-default" type="submit">&#9096; Desligar todos</button>
+        }
     </div>
 </div>
 
@@ -47,12 +58,3 @@
 </div>
 
 <p class="mon-muted mon-fluxo">As ações passam por <b>monitor → back do intranet → servidor → sala</b> (pull-only, auditado). Execução real do WoL/shutdown entra no D3.</p>
-
-@section scripts {
-<script>
-function acaoSala(tipo) {
-    alert('Comando "' + tipo + '" será enfileirado e executado via relay (monitor → back → servidor → sala). Implementação no D3.');
-    return false;
-}
-</script>
-}

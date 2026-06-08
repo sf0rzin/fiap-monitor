@@ -114,3 +114,5 @@ body {
 .mon-row-alert { background: #fff5f5; }
 .mon-alert { color: #c0392b; font-weight: 700; font-size: 13px; }
 .mon-fluxo { margin-top: 16px; font-size: 13px; }
+.mon-inline { display: inline; }
+.mon-flash { background: #eafaf0; border: 1px solid #b8e6c8; color: #1a7a3a; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
