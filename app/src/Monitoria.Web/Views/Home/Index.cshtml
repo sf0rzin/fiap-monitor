@@ -1,0 +1,21 @@
+@{
+    ViewBag.Title = "Início";
+}
+<div class="mon-hero">
+    <span class="mon-badge">Monitoria</span>
+    <h1>Painel da Monitoria</h1>
+    <p>Atendimento ao aluno e controle das salas — direto pelo intranet, sem interromper a aula.</p>
+</div>
+
+<div class="mon-cards">
+    <div class="mon-card">
+        <h3>Salas e Equipamentos</h3>
+        <p>Ligue (Wake-on-LAN), desligue e acompanhe a saúde das máquinas de cada sala. Detecção de furto de componentes por inventário.</p>
+        <a class="btn btn-primary mon-btn" href="@Url.Content("~/salas")">Abrir &rarr;</a>
+    </div>
+    <div class="mon-card">
+        <h3>Atendimento ao Aluno</h3>
+        <p>Fila de chamados roteada por andar e chat em tempo real com o aluno. Resolva remoto o que der; só vá à sala quando precisar.</p>
+        <a class="btn btn-primary mon-btn" href="@Url.Content("~/atendimento")">Abrir &rarr;</a>
+    </div>
+</div>
