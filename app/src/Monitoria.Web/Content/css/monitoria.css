@@ -142,6 +142,7 @@ body {
 .mon-msg-mine { align-self: flex-end; }
 .mon-msg-aluno { background: #eef1f4; }
 .mon-msg-monitor { background: #fde7ef; }
+.mon-msg-sistema { align-self: center; max-width: 92%; background: #fff8e6; color: #8a6d1a; font-size: 13px; text-align: center; }
 .mon-msg-meta { font-size: 11px; color: #98a0a8; margin-bottom: 2px; }
 .mon-msg-body { font-size: 14px; line-height: 1.35; }
 .mon-chat-form { display: flex; gap: 8px; margin-top: 10px; }
