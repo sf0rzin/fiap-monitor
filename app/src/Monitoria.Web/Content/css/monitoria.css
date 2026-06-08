@@ -162,3 +162,6 @@ body {
 /* ---- Menu slide-out clonado do intranet: garante fundo sólido (sem vazar o conteúdo) ---- */
 section.menu-principal { background-color: #20232a; }
 section.menu-principal .item-block h3 { color: #ED145B; }
+
+/* Destaque dos itens da Monitoria no "Serviços mais Acessados" */
+.lista-mais-acessados a.mon-destaque li { color: #ED145B; font-weight: 700; }
