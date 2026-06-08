@@ -15,6 +15,13 @@ namespace Monitoria.Web.Controllers
             return View();
         }
 
+        // Mockup do QR na mesa do professor / tela de login: leva ao formulário de chamado.
+        public ActionResult Mesa(int? sala)
+        {
+            ViewBag.Sala = sala ?? 201;
+            return View();
+        }
+
         [HttpPost]
         public ActionResult Criar(string nome, int sala, short? categoria, string titulo, string descricao)
         {
