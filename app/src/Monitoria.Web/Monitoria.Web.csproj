@@ -55,8 +55,10 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Auth\MonitorAtual.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\HealthController.cs" />
     <Compile Include="Controllers\SalasController.cs" />
     <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\HealthRepo.cs" />
     <Compile Include="Data\SalasRepo.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
