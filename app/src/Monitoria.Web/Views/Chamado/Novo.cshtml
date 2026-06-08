@@ -1,0 +1,37 @@
+@{
+    ViewBag.Title = "Abrir chamado";
+    var cats = ViewBag.Categorias as System.Collections.Generic.List<Monitoria.Web.Models.CategoriaItem>;
+}
+
+<div class="mon-pagehead">
+    <span class="mon-badge">Monitoria</span>
+    <h1>Preciso de ajuda</h1>
+    <p class="mon-muted">Conta pra gente o que houve — um monitor já te responde por aqui mesmo.</p>
+</div>
+
+@if (ViewBag.Erro != null) { <div class="mon-flash mon-flash-erro">@ViewBag.Erro</div> }
+
+@using (Html.BeginForm("Criar", "Chamado", FormMethod.Post, new { @class = "mon-form" }))
+{
+    <label>Seu nome</label>
+    <input name="nome" class="form-control" required />
+
+    <label>Sala</label>
+    <input name="sala" class="form-control" type="number" value="@(ViewBag.Sala ?? "")" required />
+
+    <label>Tipo de problema</label>
+    <select name="categoria" class="form-control">
+        @if (cats != null)
+        {
+            foreach (var cat in cats) { <option value="@cat.Id">@cat.Nome</option> }
+        }
+    </select>
+
+    <label>Resumo do problema</label>
+    <input name="titulo" class="form-control" placeholder="Ex.: Esqueci minha senha" required />
+
+    <label>Detalhes (opcional)</label>
+    <textarea name="descricao" class="form-control" rows="3"></textarea>
+
+    <button class="btn mon-btn mon-block" type="submit" style="margin-top:16px">Abrir chamado</button>
+}
