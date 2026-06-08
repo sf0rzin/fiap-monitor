@@ -3,36 +3,34 @@
 
 @if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
-<div class="mon-pagehead">
-    <a href="@Url.Action("Index", "Atendimento")" class="mon-back">&larr; Fila</a>
-    <h1>@Model.Chamado.Titulo <small class="mon-muted">· @Model.Chamado.Codigo</small></h1>
-    <p class="mon-muted">@Model.Chamado.SolicitanteNome · Sala @Model.Chamado.SalaNumero (andar @Model.Chamado.AndarNumero) · @Model.Chamado.Categoria · <span class="mon-status mon-status-@Model.Chamado.Status">@Model.Chamado.Status.Replace("_", " ")</span></p>
-    @if (!string.IsNullOrWhiteSpace(Model.Chamado.Descricao)) { <p>@Model.Chamado.Descricao</p> }
-</div>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> @Model.Chamado.Titulo <small class="mon-muted">&mdash; @Model.Chamado.Codigo</small></h1>
+<p><a href="@Url.Action("Index", "Atendimento")" class="mon-back">&laquo; Fila</a></p>
 
 <div class="mon-chat-layout">
-    <div class="mon-chat-main">
+    <div class="bloco">
+        <h2>@Model.Chamado.SolicitanteNome <small class="mon-muted">&mdash; Sala @Model.Chamado.SalaNumero (andar @Model.Chamado.AndarNumero) &middot; @Model.Chamado.Categoria &middot; <span class="mon-status mon-status-@Model.Chamado.Status">@Model.Chamado.Status.Replace("_", " ")</span></small></h2>
+        @if (!string.IsNullOrWhiteSpace(Model.Chamado.Descricao)) { <p>@Model.Chamado.Descricao</p> }
         @Html.Partial("_ChatBox", Model)
     </div>
-    <aside class="mon-chat-side">
-        <h4>Ações</h4>
-        <p class="mon-muted mon-small">Resolva remoto o que der; só vá à sala se precisar.</p>
+
+    <div class="bloco mon-chat-side">
+        <h3>Ações</h3>
         @using (Html.BeginForm("Resolver", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
-        {
-            <button class="btn mon-btn mon-block" type="submit">✓ Resolver chamado</button>
-        }
+        { <button class="btn btn-success mon-block" type="submit">Resolver chamado</button> }
         @using (Html.BeginForm("Encaminhar", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
-        {
-            <button class="btn btn-default mon-block" type="submit">↗ Encaminhar ao Suporte</button>
-        }
-        @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Já encaminhado ao Movidesk.</div> }
+        { <button class="btn btn-default mon-block" type="submit">Encaminhar ao Suporte</button> }
+        @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Encaminhado ao Movidesk.</div> }
+
         <hr />
-        <div class="mon-small mon-muted" style="margin-bottom:8px">Resolver remoto (sem ir à sala):</div>
-        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "resetar" }, FormMethod.Post)) { <button class="btn btn-default mon-block btn-sm" type="submit">🔑 Resetar senha</button> }
-        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "desbloquear" }, FormMethod.Post)) { <button class="btn btn-default mon-block btn-sm" type="submit">🔓 Desbloquear conta</button> }
-        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "wol" }, FormMethod.Post)) { <button class="btn btn-default mon-block btn-sm" type="submit">🖥️ Ligar PC (WoL)</button> }
-        <a class="btn btn-default mon-block btn-sm" href="@Url.Action("Detalhe", "Salas", new { id = Model.Chamado.SalaNumero })">📊 Ver saúde da sala</a>
-    </aside>
+        <div class="mon-small mon-muted" style="margin-bottom:6px">Resolver remoto (sem ir à sala):</div>
+        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "resetar" }, FormMethod.Post))
+        { <button class="btn btn-padrao mon-block" type="submit">Resetar senha</button> }
+        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "desbloquear" }, FormMethod.Post))
+        { <button class="btn btn-padrao mon-block" type="submit">Desbloquear conta</button> }
+        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "wol" }, FormMethod.Post))
+        { <button class="btn btn-padrao mon-block" type="submit">Ligar PC (WoL)</button> }
+        <a class="btn btn-default mon-block" href="@Url.Action("Detalhe", "Salas", new { id = Model.Chamado.SalaNumero })">Ver saúde da sala</a>
+    </div>
 </div>
 
 @section scripts {

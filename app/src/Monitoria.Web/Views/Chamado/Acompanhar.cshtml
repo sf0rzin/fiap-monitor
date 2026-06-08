@@ -1,17 +1,16 @@
 @model Monitoria.Web.Models.ChamadoDetalhe
 @{ ViewBag.Title = "Acompanhar " + Model.Chamado.Codigo; }
 
-<div class="mon-pagehead">
-    <span class="mon-badge">Monitoria</span>
-    <h1>Seu chamado</h1>
-    <p class="mon-muted">@Model.Chamado.Titulo · Sala @Model.Chamado.SalaNumero · <b>@Model.Chamado.Codigo</b></p>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Seu chamado</h1>
+
+<div class="bloco">
+    <h2>@Model.Chamado.Titulo <small class="mon-muted">&mdash; Sala @Model.Chamado.SalaNumero &middot; @Model.Chamado.Codigo</small></h2>
     <p>
         Status: <span class="mon-status mon-status-@Model.Chamado.Status">@Model.Chamado.Status.Replace("_", " ")</span>
-        @if (!string.IsNullOrEmpty(Model.Chamado.MonitorNome)) { <text>· atendido por <b>@Model.Chamado.MonitorNome</b></text> }
+        @if (!string.IsNullOrEmpty(Model.Chamado.MonitorNome)) { <text>&middot; atendido por <b>@Model.Chamado.MonitorNome</b></text> }
     </p>
+    @Html.Partial("_ChatBox", Model)
 </div>
-
-@Html.Partial("_ChatBox", Model)
 
 @section scripts {
     <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>

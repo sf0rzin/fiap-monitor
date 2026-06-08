@@ -1,167 +1,56 @@
-/* Estilo próprio do Painel da Monitoria — usa a paleta/tipografia da FIAP. */
-:root {
-  --fiap: #ED145B;
-  --fiap-dark: #b50e46;
-  --ink: #2b2b2b;
-}
+/* Helpers da Monitoria — coerentes com o tema do intranet (flat, quadrado, cores FIAP).
+   Os componentes (botões, tabelas, .bloco, form) vêm do tema-fiap.css. */
 
-body {
-  font-family: "Gotham", "Helvetica Neue", Arial, sans-serif;
-  background: #f4f5f7;
-  color: var(--ink);
-}
+.mon-muted { color: #999; }
+.mon-back { color: #ea0562; text-decoration: none; font-family: "gotham_htf_bold"; text-transform: uppercase; font-size: 12px; }
+.mon-actions { margin: 12px 0; }
+.mon-actions .btn { margin-left: 0; margin-right: 8px; }
 
-/* Top bar */
-.mon-topbar {
-  background: #fff;
-  border-bottom: 3px solid var(--fiap);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
-}
-.mon-topbar-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 22px;
-}
-.mon-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
-.mon-brand span { font-size: 15px; letter-spacing: .3px; }
-.mon-nav a {
-  color: var(--ink);
-  text-decoration: none;
-  margin-left: 22px;
-  font-weight: 600;
-  font-size: 14px;
-  padding-bottom: 4px;
-  border-bottom: 2px solid transparent;
-  transition: color .12s, border-color .12s;
-}
-.mon-nav a:hover { color: var(--fiap); border-bottom-color: var(--fiap); }
+.mon-flash { background: #eef7ee; border-left: 4px solid #5cb85c; color: #2d6a2d; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; }
+.mon-flash-erro { background: #fdeeee; border-left-color: #d9534f; color: #a33; }
 
-/* Conteúdo */
-.mon-main { padding: 36px 0 56px; }
-.mon-main .container { max-width: 1180px; }
-.mon-footer { border-top: 1px solid #e3e3e3; color: #8a8a8a; font-size: 12px; padding: 16px 0; text-align: center; }
-
-/* Hero */
-.mon-hero h1 { font-weight: 700; margin: 12px 0 6px; }
-.mon-hero p { color: #666; font-size: 16px; max-width: 640px; }
-.mon-badge {
-  display: inline-block;
-  background: var(--fiap);
-  color: #fff;
-  border-radius: 20px;
-  padding: 3px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .4px;
-}
-
-/* Cards dos módulos */
-.mon-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  margin-top: 26px;
-}
-.mon-card {
-  background: #fff;
-  border: 1px solid #e7e7e7;
-  border-radius: 10px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
-  transition: transform .12s, box-shadow .12s;
-}
-.mon-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .10); }
-.mon-card h3 { color: var(--fiap); margin-top: 0; font-weight: 700; }
-.mon-card p { color: #555; }
-
-.mon-btn, .btn-primary.mon-btn {
-  background: var(--fiap);
-  border-color: var(--fiap);
-  color: #fff;
-  font-weight: 600;
-}
-.mon-btn:hover, .btn-primary.mon-btn:hover { background: var(--fiap-dark); border-color: var(--fiap-dark); color: #fff; }
-
-/* ---- Páginas internas / dashboard (M2) ---- */
-.mon-muted { color: #8a8a8a; }
-.mon-pagehead { margin-bottom: 18px; }
-.mon-pagehead h1 { font-weight: 700; margin: 4px 0; }
-.mon-pagehead h1 small { font-weight: 400; font-size: 60%; }
-.mon-back { color: var(--fiap); text-decoration: none; font-weight: 600; font-size: 13px; }
-.mon-actions { margin-top: 14px; display: flex; gap: 10px; }
-
-.mon-card-link { display: block; text-decoration: none; color: inherit; }
-.mon-card-link:hover { text-decoration: none; color: inherit; }
-.mon-sala-stats { margin: 8px 0; }
-.mon-sala-stats .stat { font-size: 14px; color: #444; margin-right: 12px; }
-.mon-sala-stats .stat b { color: #1a8a3a; font-size: 18px; }
-.mon-sala-stats .stat-alert { color: #c0392b; font-weight: 700; }
-.mon-sala-net { font-size: 12px; color: #999; font-family: monospace; }
-
-.mon-tablewrap { background: #fff; border: 1px solid #e7e7e7; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
-.mon-table { margin: 0; }
-.mon-table thead th { background: #fafafa; border-bottom: 2px solid #eee; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #888; }
-.mon-table td { vertical-align: middle; }
-.mon-host { color: #999; font-size: 12px; margin-left: 4px; }
-.mon-prof { color: var(--fiap); margin-right: 2px; }
-.mon-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-.mon-dot.on { background: #27ae60; box-shadow: 0 0 0 3px rgba(39, 174, 96, .15); }
+/* Status / prioridade — texto chapado, sem pílula arredondada */
+.mon-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.mon-dot.on { background: #5cb85c; }
 .mon-dot.off { background: #bbb; }
 .mon-off td { color: #aaa; }
-.mon-row-alert { background: #fff5f5; }
-.mon-alert { color: #c0392b; font-weight: 700; font-size: 13px; }
-.mon-fluxo { margin-top: 16px; font-size: 13px; }
-.mon-inline { display: inline; }
-.mon-flash { background: #eafaf0; border: 1px solid #b8e6c8; color: #1a7a3a; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
-.mon-flash-erro { background: #fdecea; border-color: #f5c6c0; color: #c0392b; }
-
-/* ---- M1: fila + chat ---- */
-.mon-prio { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px; text-transform: uppercase; }
-.mon-prio-alta { background: #fdecea; color: #c0392b; }
-.mon-prio-media { background: #fff4e0; color: #c47f17; }
-.mon-prio-baixa { background: #eef2f4; color: #6b7b8c; }
-.mon-status { font-size: 12px; font-weight: 600; }
-.mon-status-aberto { color: #c47f17; }
-.mon-status-em_atendimento { color: #1a7ad6; }
-.mon-status-resolvido { color: #1a8a3a; }
+.mon-alert { color: #d9534f; font-family: "gotham_htf_bold"; font-size: 13px; }
+.mon-row-alert { background: #fdeeee; }
+.mon-prof { color: #ea0562; font-family: "gotham_htf_bold"; }
+.mon-host { color: #999; font-size: 11px; }
+.mon-prio { font-size: 11px; font-family: "gotham_htf_bold"; text-transform: uppercase; }
+.mon-prio-alta { color: #d9534f; }
+.mon-prio-media { color: #f0ad4e; }
+.mon-prio-baixa { color: #888; }
+.mon-status { font-size: 12px; text-transform: uppercase; }
+.mon-status-aberto { color: #f0ad4e; }
+.mon-status-em_atendimento { color: #0073b7; }
+.mon-status-resolvido { color: #5cb85c; }
 .mon-status-cancelado { color: #999; }
-.btn-sm { padding: 4px 12px; font-size: 13px; }
+.mon-sala-net { font-size: 12px; color: #999; }
+.mon-fluxo { margin-top: 14px; font-size: 12px; color: #999; }
 
-.mon-chat-layout { display: grid; grid-template-columns: 1fr 260px; gap: 18px; }
+/* Chat — flat, quadrado, cores do tema */
+.mon-chat-layout { display: grid; grid-template-columns: 1fr 240px; gap: 16px; }
 @media (max-width: 760px) { .mon-chat-layout { grid-template-columns: 1fr; } }
-.mon-chat-side { background: #fff; border: 1px solid #e7e7e7; border-radius: 10px; padding: 16px; align-self: start; }
-.mon-chat-side h4 { margin-top: 0; }
-.mon-block { display: block; width: 100%; margin-bottom: 8px; }
-.mon-small { font-size: 12px; }
+.mon-chat-side h3 { margin-top: 0; }
+.mon-chat-msgs { background: #f7f7f7; border: 1px solid #e0e0e0; padding: 12px; height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.mon-msg { align-self: flex-start; max-width: 78%; padding: 7px 11px; background: #fff; border: 1px solid #e0e0e0; }
+.mon-msg-mine { align-self: flex-end; background: #fbe3ee; border-color: #f3c6db; }
+.mon-msg-sistema { align-self: center; max-width: 92%; background: #fff8e6; border-color: #f0e2b8; color: #8a6d1a; text-align: center; font-size: 12px; }
+.mon-msg-meta { font-size: 10px; color: #aaa; text-transform: uppercase; }
+.mon-msg-body { font-size: 13px; }
+.mon-chat-form { display: flex; gap: 6px; margin-top: 8px; }
+.mon-chat-form .form-control { flex: 1; }
+.mon-block { display: block; width: 100%; text-align: center; margin-left: 0 !important; margin-bottom: 6px; }
+.mon-small { font-size: 11px; }
 
-.mon-chat-msgs { background: #fff; border: 1px solid #e7e7e7; border-radius: 10px; padding: 14px; height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-.mon-msg { align-self: flex-start; max-width: 78%; padding: 8px 12px; border-radius: 12px; }
-.mon-msg-mine { align-self: flex-end; }
-.mon-msg-aluno { background: #eef1f4; }
-.mon-msg-monitor { background: #fde7ef; }
-.mon-msg-sistema { align-self: center; max-width: 92%; background: #fff8e6; color: #8a6d1a; font-size: 13px; text-align: center; }
-.mon-msg-meta { font-size: 11px; color: #98a0a8; margin-bottom: 2px; }
-.mon-msg-body { font-size: 14px; line-height: 1.35; }
-.mon-chat-form { display: flex; gap: 8px; margin-top: 10px; }
-.mon-chat-form input { flex: 1; }
+/* Itens da Monitoria no "Serviços mais Acessados" */
+.lista-mais-acessados a.mon-destaque li { color: #ea0562; font-family: "gotham_htf_bold"; }
 
-.mon-form { max-width: 520px; }
-.mon-form label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
-
-/* ---- Mockup da mesa do professor (QR) ---- */
-.mon-mesa { display: flex; justify-content: center; padding: 30px 0; }
-.mon-mesa-card { background: #fff; border: 1px solid #e7e7e7; border-radius: 16px; padding: 32px 40px; text-align: center; box-shadow: 0 4px 24px rgba(0, 0, 0, .08); max-width: 380px; }
-.mon-mesa-card h2 { font-weight: 700; margin: 16px 0 6px; }
-.mon-mesa-card p { color: #666; }
-.mon-qr { display: flex; justify-content: center; margin: 18px 0; }
-.mon-qr img, .mon-qr canvas { border-radius: 8px; }
-
-/* ---- Menu slide-out clonado do intranet: garante fundo sólido (sem vazar o conteúdo) ---- */
+/* Menu slide-out clonado: fundo sólido */
 section.menu-principal { background-color: #20232a; }
-section.menu-principal .item-block h3 { color: #ED145B; }
 
-/* Destaque dos itens da Monitoria no "Serviços mais Acessados" */
-.lista-mais-acessados a.mon-destaque li { color: #ED145B; font-weight: 700; }
+/* Mockup da mesa (QR) */
+.mon-mesa { display: flex; justify-content: center; padding: 24px 0; }
+.mon-qr { display: flex; justify-content: center; margin: 14px 0; }

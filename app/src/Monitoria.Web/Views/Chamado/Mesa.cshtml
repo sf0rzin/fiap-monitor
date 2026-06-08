@@ -1,12 +1,12 @@
 @{ ViewBag.Title = "Mesa do professor"; }
 <div class="mon-mesa">
-    <div class="mon-mesa-card">
+    <div class="bloco" style="max-width:380px;text-align:center;padding:28px">
         <img src="@Url.Content("~/Content/images/logo-fiap.png")" height="26" alt="FIAP" />
-        <h2>Problema no computador?</h2>
-        <p>Aponte a câmera do celular para o QR e fale com a monitoria — sem sair do lugar.</p>
+        <h2 style="border:0;margin-top:14px">Problema no computador?</h2>
+        <p class="mon-muted">Aponte a câmera do celular para o QR e fale com a monitoria — sem sair do lugar.</p>
         <div id="qr" class="mon-qr"></div>
         <p class="mon-muted">Sala @ViewBag.Sala</p>
-        <a href="@Url.Action("Novo", "Chamado", new { sala = ViewBag.Sala })" class="btn mon-btn">Ou abra aqui mesmo</a>
+        <a href="@Url.Action("Novo", "Chamado", new { sala = ViewBag.Sala })" class="btn btn-padrao">Ou abra aqui mesmo</a>
     </div>
 </div>
 
@@ -14,6 +14,6 @@
     <script src="@Url.Content("~/Scripts/qrcode.min.js")"></script>
     <script>
         var url = window.location.origin + '@Url.Action("Novo", "Chamado", new { sala = ViewBag.Sala })';
-        new QRCode(document.getElementById('qr'), { text: url, width: 200, height: 200, colorDark: '#ED145B', colorLight: '#ffffff' });
+        new QRCode(document.getElementById('qr'), { text: url, width: 200, height: 200, colorDark: '#ea0562', colorLight: '#ffffff' });
     </script>
 }
