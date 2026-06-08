@@ -1,21 +1,55 @@
-@{
-    ViewBag.Title = "Início";
-}
-<div class="mon-hero">
-    <span class="mon-badge">Monitoria</span>
-    <h1>Painel da Monitoria</h1>
-    <p>Atendimento ao aluno e controle das salas — direto pelo intranet, sem interromper a aula.</p>
-</div>
+@{ ViewBag.Title = "Dashboard"; }
 
-<div class="mon-cards">
-    <div class="mon-card">
-        <h3>Salas e Equipamentos</h3>
-        <p>Ligue (Wake-on-LAN), desligue e acompanhe a saúde das máquinas de cada sala. Detecção de furto de componentes por inventário.</p>
-        <a class="btn btn-primary mon-btn" href="@Url.Content("~/salas")">Abrir &rarr;</a>
-    </div>
-    <div class="mon-card">
-        <h3>Atendimento ao Aluno</h3>
-        <p>Fila de chamados roteada por andar e chat em tempo real com o aluno. Resolva remoto o que der; só vá à sala quando precisar.</p>
-        <a class="btn btn-primary mon-btn" href="@Url.Content("~/atendimento")">Abrir &rarr;</a>
-    </div>
+<h1 style="margin-bottom: 5px">
+    <span class="glyphicon glyphicon-home"></span> Dashboard
+</h1>
+
+<div class="grid dashboard">
+    <div class="row">
+        <!-- Maior-->
+        <div class="col-md-12 connectedSortable ui-sortable">
+        </div>
+
+        <!-- Esquerda-->
+        <div class="col-md-8 connectedSortable ui-sortable">
+            <div class="ui-sortable-handle">
+                <div class="ui-sortable-handle">
+                    <section class="bloco">
+                        <div class="box-header">
+                            <h2>
+                                Serviços mais Acessados
+                                <a title="" data-codigowidget="1" class="fa fa-remove" data-toggle="tooltip" data-original-title="Desabilitar" data-placement="top"></a>
+                            </h2>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="lista-mais-acessados">
+                                        <a class="link-menu mon-destaque" href="@Url.Action("Index", "Salas")"><li>Salas e Equipamentos</li></a>
+                                        <a class="link-menu mon-destaque" href="@Url.Action("Index", "Atendimento")"><li>Atendimento ao Aluno</li></a>
+                                        <a class="link-menu" data-codigo-modulo="2105" href="/net/Suporte/Horario"><li>Horário</li></a>
+                                        <a class="link-menu" data-codigo-modulo="2091" href="/net/RedefinicaoSenha/Monitor"><li>Redefinição de senha</li></a>
+                                        <a class="link-menu" data-codigo-modulo="2311" href="/net/AcessoAlura"><li>Acesso Alura</li></a>
+                                        <a class="sistema-legado" data-codigo-modulo="2708" href="/programas/AssinaturaFiapCopi/default.asp"><li>Assinatura de E-mail</li></a>
+                                        <a class="link-menu" data-codigo-modulo="3271" href="/net/iframe?url=/php/next-ingresso-cliente"><li>Comprar Convites NEXT 2025</li></a>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="lista-mais-acessados">
+                                        <a class="link-menu" data-codigo-modulo="2177" href="/net/MapeamentoLocacao"><li>Locações</li></a>
+                                        <a class="link-menu" data-codigo-modulo="2104" href="/net/Suporte"><li>Chamados</li></a>
+                                        <a class="link-menu" data-codigo-modulo="2117" href="/net/SolicitacaoMaker"><li>Solicitação Maker</li></a>
+                                        <a class="sistema-legado" data-codigo-modulo="879" href="/Programas/ParceriaFiap/Administrativo/default.asp"><li>Benefícios exclusivos</li></a>
+                                        <a class="sistema-legado" data-codigo-modulo="2601" href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=SolicitacaoBolsaGraduacaoColegio.doc"><li>Solicitação de Bolsa de Estudos para Graduação e Colégio</li></a>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direita -->
+        <div class="col-md-4">
+        </div>
+    </div><!--/row-->
 </div>
