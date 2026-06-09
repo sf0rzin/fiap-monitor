@@ -87,11 +87,10 @@ resource "aws_instance" "sala_pc" {
   vpc_security_group_ids = [aws_security_group.sala.id]
   key_name               = aws_key_pair.main.key_name
 
-  # Subnet isolada (sem internet): só sobe um HTTP server offline com python3 da AMI.
-  user_data = <<-EOF
-    #!/bin/bash
-    echo "PC da sala 201 (.101) - aln-201-01" > /root/index.html
-    cd /root && nohup python3 -m http.server 80 >/var/log/fakepc.log 2>&1 &
-  EOF
-  tags = { Name = "${var.projeto}-sala201-pc101", sala = "201" }
+  # Subnet isolada (sem internet): HTTP server (prova de isolamento) + agente de health (posta pro back).
+  user_data                   = templatefile("${path.module}/userdata/fakepc-bootstrap.sh", { web_private_ip = aws_instance.web.private_ip })
+  user_data_replace_on_change = true
+
+  tags       = { Name = "${var.projeto}-sala201-pc101", sala = "201" }
+  depends_on = [aws_instance.web]
 }
