@@ -24,6 +24,7 @@ Tudo respeita o constraint de rede real (salas isoladas) via uma arquitetura **p
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — arquitetura completa (domínio, API, segurança, infra, protocolo health/WoL)
 - [`docs/DECISOES.md`](docs/DECISOES.md) — **decisões confirmadas + plano de 7 dias** (lê este primeiro)
 - [`docs/DEMO.md`](docs/DEMO.md) — **roteiro de demonstração** (script de 5 min para a apresentação)
+- [`docs/DESAFIOS-PRODUCAO.md`](docs/DESAFIOS-PRODUCAO.md) — **do protótipo à produção**: as dificuldades reais de levar isto pra infra da FIAP (redes/WoL L2, AD/GPO, segurança, escala, LGPD)
 
 ## Estrutura
 
