@@ -72,11 +72,11 @@ resource "aws_security_group" "sala" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "Tudo, mas SO a partir do relay"
+    description     = "Tudo, mas SO a partir do relay (sala 201 Linux) ou do controle (sala 202 Windows)"
     from_port       = 0
     to_port         = 0
     protocol        = "-1"
-    security_groups = [aws_security_group.relay.id]
+    security_groups = [aws_security_group.relay.id, aws_security_group.control.id]
   }
   egress {
     description = "Resposta dentro da VPC (sem internet)"

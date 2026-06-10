@@ -32,15 +32,19 @@ namespace Monitoria.Web.Data
         }
 
         // O relay PUXA a fila: marca os pendentes como 'enviado' e os retorna (pull-only).
-        public static List<ComandoFila> Fila()
+        // ESCOPADO por relay (X-Relay-Id): cada servidor só puxa os comandos da SUA sala,
+        // pra dois relays (201 Linux e 202 Windows) não competirem pela mesma fila.
+        // Sem relayId válido -> nada (default seguro, evita corrida).
+        public static List<ComandoFila> Fila(string relayId)
         {
             using (var c = Db.Open())
                 return c.Query<ComandoFila>(@"
                     UPDATE comando_maquina c SET status = 'enviado', enviado_em = now()
                     FROM maquina m
                     WHERE c.maquina_id = m.id AND c.status = 'enfileirado'
+                      AND c.servidor_relay_id = cast(@rid AS uuid)
                     RETURNING c.id AS Id, c.tipo::text AS Tipo, c.maquina_id AS MaquinaId,
-                              host(m.ip) AS Ip, m.mac::text AS Mac").ToList();
+                              host(m.ip) AS Ip, m.mac::text AS Mac", new { rid = relayId }).ToList();
         }
 
         // O relay confirma a execução. Em executado, reflete o estado de energia da máquina.

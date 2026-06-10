@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Monitoria.SalaControl — SDK COMPARTILHADO entre o intranet (.NET Framework 4.8)
+    e o servidor de controle (.NET 8). É o contrato único da solução: DTOs de saúde,
+    comandos, assinatura HMAC e o cliente do back. Targeta netstandard2.0 justamente
+    para ser referenciável pelos DOIS mundos sem duplicar código.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Monitoria.SalaControl</RootNamespace>
+    <AssemblyName>Monitoria.SalaControl</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+</Project>
