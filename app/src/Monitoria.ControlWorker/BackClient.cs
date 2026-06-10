@@ -1,25 +1,26 @@
-using System;
-using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
+using System.Text.Json.Serialization;
+using Monitoria.SalaControl;
 
-namespace Monitoria.SalaControl
+namespace Monitoria.ControlWorker
 {
     /// <summary>
-    /// Cliente do back (intranet) usado pelo servidor de controle:
-    ///   - POST /Health/Report (assinado por HMAC) — reporta saúde em nome do PC;
-    ///   - GET  /Relay/Fila    — puxa comandos pendentes (pull-only);
-    ///   - POST /Relay/Ack     — confirma execução.
-    /// Compartilhado via netstandard2.0 — o intranet referencia o MESMO contrato.
+    /// Cliente do back (intranet) — vive no worker porque só o servidor de controle
+    /// CHAMA o back (o intranet é o servidor, não fala consigo mesmo).
+    ///   - POST /Health/Report (assinado HMAC) — reporta saúde em nome do PC;
+    ///   - GET  /Relay/Fila  — puxa comandos pendentes (pull-only, escopado por relay);
+    ///   - POST /Relay/Ack   — confirma execução.
+    /// snake_case via naming policy -> nomes JSON batem com o HealthController.
     /// </summary>
     public sealed class BackClient
     {
         private static readonly JsonSerializerOptions J = new JsonSerializerOptions
         {
+            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
             PropertyNameCaseInsensitive = true,
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
         };
 
         private readonly HttpClient _http;
@@ -49,14 +50,12 @@ namespace Monitoria.SalaControl
             };
             req.Headers.TryAddWithoutValidation("X-FIAP-Signature", sig);
 
-            using (var resp = await _http.SendAsync(req).ConfigureAwait(false))
-            {
-                var txt = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
-                return (int)resp.StatusCode + " " + txt;
-            }
+            using var resp = await _http.SendAsync(req).ConfigureAwait(false);
+            var txt = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+            return (int)resp.StatusCode + " " + txt;
         }
 
-        /// <summary>Puxa a fila de comandos (marca como enviado no back). Escopada por relay quando informado.</summary>
+        /// <summary>Puxa a fila de comandos. Escopada por relay (X-Relay-Id).</summary>
         public async Task<List<ComandoRelay>> PuxarFilaAsync()
         {
             var req = new HttpRequestMessage(HttpMethod.Get, _baseUrl + "/Relay/Fila");
@@ -64,18 +63,16 @@ namespace Monitoria.SalaControl
             if (!string.IsNullOrEmpty(_relayId))
                 req.Headers.TryAddWithoutValidation("X-Relay-Id", _relayId);
 
-            using (var resp = await _http.SendAsync(req).ConfigureAwait(false))
+            using var resp = await _http.SendAsync(req).ConfigureAwait(false);
+            var txt = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(txt) || txt == "[]") return new List<ComandoRelay>();
+            var trimmed = txt.TrimStart();
+            if (trimmed.StartsWith("{"))
             {
-                var txt = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
-                if (string.IsNullOrWhiteSpace(txt) || txt == "[]") return new List<ComandoRelay>();
-                var trimmed = txt.TrimStart();
-                if (trimmed.StartsWith("{")) // objeto único
-                {
-                    var um = JsonSerializer.Deserialize<ComandoRelay>(txt, J);
-                    return um != null ? new List<ComandoRelay> { um } : new List<ComandoRelay>();
-                }
-                return JsonSerializer.Deserialize<List<ComandoRelay>>(txt, J) ?? new List<ComandoRelay>();
+                var um = JsonSerializer.Deserialize<ComandoRelay>(txt, J);
+                return um != null ? new List<ComandoRelay> { um } : new List<ComandoRelay>();
             }
+            return JsonSerializer.Deserialize<List<ComandoRelay>>(txt, J) ?? new List<ComandoRelay>();
         }
 
         /// <summary>Confirma a execução de um comando.</summary>
@@ -87,8 +84,8 @@ namespace Monitoria.SalaControl
                 Content = new StringContent(payload, Encoding.UTF8, "application/json")
             };
             req.Headers.TryAddWithoutValidation("X-Relay-Secret", _relaySecret);
-            using (var resp = await _http.SendAsync(req).ConfigureAwait(false))
-                await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+            using var resp = await _http.SendAsync(req).ConfigureAwait(false);
+            await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
         }
     }
 }

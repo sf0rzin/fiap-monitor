@@ -33,6 +33,21 @@ var pwParam = Env("PCPW_PARAM", "/monitoria-fiap/winpc-admin-pw");
 var cmdLoopOn = Env("CMD_LOOP", "0") == "1"; // ligar só depois do back com Fila escopada
 var pollSaude = int.Parse(Env("POLL_SAUDE_S", "30"));
 var pollCmd = int.Parse(Env("POLL_CMD_S", "5"));
+var furtoFlag = Env("FURTO_FLAG", @"C:\monitoria-control\furto.flag");
+
+// Simulação de furto: se o flag listar "ip|identificador", o worker OMITE esse componente
+// do reporte — exatamente como se o WinRM lesse um PC com o pente faltando. A DETECÇÃO
+// (diff + alerta) no back é 100% real. (Mesma ideia do /tmp/furto.flag do demo da 201.)
+void AplicarFurto(SaudePc s)
+{
+    if (!s.Online || s.Componentes == null || s.Componentes.Length == 0) return;
+    if (!File.Exists(furtoFlag)) return;
+    var drop = new HashSet<string>();
+    foreach (var l in File.ReadAllLines(furtoFlag))
+    { var t = l.Trim(); if (t.Contains("|")) drop.Add(t); }
+    if (drop.Count == 0) return;
+    s.Componentes = s.Componentes.Where(c => !drop.Contains(s.Ip + "|" + c.Identificador)).ToArray();
+}
 
 // Senha de admin dos PCs: lida do SSM (a role do nó só consegue ESTE parâmetro).
 Log($"lendo senha do SSM {pwParam}...");
@@ -62,6 +77,7 @@ async Task LoopSaude()
             try
             {
                 var saude = await winrm.LerSaudeAsync(pc);
+                AplicarFurto(saude);
                 var r = await back.ReportarSaudeAsync(saude);
                 Log($"health {pc.Ip} online={saude.Online} cpu={saude.CpuPct} mem={saude.MemPct} -> {r}");
             }

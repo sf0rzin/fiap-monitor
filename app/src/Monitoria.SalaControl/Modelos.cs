@@ -1,7 +1,8 @@
-using System.Text.Json.Serialization;
-
 namespace Monitoria.SalaControl
 {
+    // Contrato compartilhado entre o intranet (net48) e o worker (net8). POCOs puros,
+    // sem atributos de serialização (o worker mapeia os nomes JSON via naming policy).
+
     /// <summary>Um PC-alvo da sala (config estática: identidade na rede).</summary>
     public sealed class PcAlvo
     {
@@ -14,29 +15,29 @@ namespace Monitoria.SalaControl
     /// <summary>Componente de inventário (alvo da detecção de furto).</summary>
     public sealed class Componente
     {
-        [JsonPropertyName("tipo")] public string Tipo { get; set; }
-        [JsonPropertyName("identificador")] public string Identificador { get; set; }
+        public string Tipo { get; set; }
+        public string Identificador { get; set; }
     }
 
     /// <summary>
-    /// Payload de saúde — formato IDÊNTICO ao que o HealthController espera.
-    /// Os nomes JSON são minúsculos de propósito (contrato com o back).
+    /// Payload de saúde. Os nomes JSON (ip, cpu_pct, ...) saem do snake_case das
+    /// propriedades via JsonNamingPolicy no worker — batendo com o HealthController.
     /// </summary>
     public sealed class SaudePc
     {
-        [JsonPropertyName("hostname")] public string Hostname { get; set; }
-        [JsonPropertyName("ip")] public string Ip { get; set; }
-        [JsonPropertyName("mac")] public string Mac { get; set; }
-        [JsonPropertyName("ts")] public string Ts { get; set; }
-        [JsonPropertyName("nonce")] public string Nonce { get; set; }
-        [JsonPropertyName("online")] public bool Online { get; set; }
-        [JsonPropertyName("cpu_pct")] public double? CpuPct { get; set; }
-        [JsonPropertyName("mem_pct")] public double? MemPct { get; set; }
-        [JsonPropertyName("disco_livre_gb")] public double? DiscoLivreGb { get; set; }
-        [JsonPropertyName("temp_cpu_c")] public double? TempCpuC { get; set; }
-        [JsonPropertyName("uptime_seg")] public long? UptimeSeg { get; set; }
-        [JsonPropertyName("usuario_logado")] public string UsuarioLogado { get; set; }
-        [JsonPropertyName("componentes")] public Componente[] Componentes { get; set; }
+        public string Hostname { get; set; }
+        public string Ip { get; set; }
+        public string Mac { get; set; }
+        public string Ts { get; set; }
+        public string Nonce { get; set; }
+        public bool Online { get; set; }
+        public double? CpuPct { get; set; }
+        public double? MemPct { get; set; }
+        public double? DiscoLivreGb { get; set; }
+        public double? TempCpuC { get; set; }
+        public long? UptimeSeg { get; set; }
+        public string UsuarioLogado { get; set; }
+        public Componente[] Componentes { get; set; }
     }
 
     /// <summary>Comando puxado da fila do back (/Relay/Fila).</summary>

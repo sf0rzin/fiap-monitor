@@ -1,8 +1,8 @@
 using System.Configuration;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using System.Web.Mvc;
+using Monitoria.SalaControl;
 using Monitoria.Web.Data;
 using Newtonsoft.Json.Linq;
 
@@ -24,7 +24,8 @@ namespace Monitoria.Web.Controllers
             // 1) HMAC-SHA256 sobre o corpo bruto.
             var secret = ConfigurationManager.AppSettings["FIAP_HC_SECRET"] ?? "";
             var assinatura = Request.Headers["X-FIAP-Signature"] ?? "";
-            var esperado = "sha256=" + HmacHex(secret, raw);
+            // HMAC vindo do SDK compartilhado (Monitoria.SalaControl) — mesma rotina no worker.
+            var esperado = "sha256=" + Hmac.Sha256Hex(secret, raw);
             if (!IguaisConstante(assinatura, esperado))
                 return Codigo(401, "assinatura invalida");
 
@@ -48,17 +49,6 @@ namespace Monitoria.Web.Controllers
         {
             Response.StatusCode = code;
             return Json(new { ok = false, erro = msg });
-        }
-
-        private static string HmacHex(string secret, string body)
-        {
-            using (var h = new HMACSHA256(Encoding.UTF8.GetBytes(secret)))
-            {
-                var hash = h.ComputeHash(Encoding.UTF8.GetBytes(body));
-                var sb = new StringBuilder(hash.Length * 2);
-                foreach (var b in hash) sb.Append(b.ToString("x2"));
-                return sb.ToString();
-            }
         }
 
         private static bool IguaisConstante(string a, string b)

@@ -18,7 +18,7 @@
 
     <table class="table table-striped">
         <thead>
-            <tr><th>PC</th><th>IP</th><th>Status</th><th>CPU</th><th>RAM</th><th>Disco livre</th><th>Temp</th><th>Últ. check</th><th>Alerta</th></tr>
+            <tr><th>PC</th><th>IP</th><th>Status</th><th>CPU</th><th>RAM</th><th>Disco livre</th><th>Temp</th><th>Últ. check</th><th>Alerta</th><th>Ações</th></tr>
         </thead>
         <tbody>
         @foreach (var m in Model.Maquinas)
@@ -36,6 +36,18 @@
                 <td>@(m.TempCpuC.HasValue ? m.TempCpuC.Value.ToString("0") + "°C" : "—")</td>
                 <td>@(m.ColetadoEm.HasValue ? m.ColetadoEm.Value.ToLocalTime().ToString("HH:mm") : "—")</td>
                 <td>@if (m.Alerta != null) { <span class="mon-alert">@m.Alerta</span> } else { <span class="mon-muted">—</span> }</td>
+                <td>
+                    @if (m.Online)
+                    {
+                        using (Html.BeginForm("DesligarMaquina", "Salas", new { id = Model.Sala.Numero, pc = m.NumeroNaSala }, FormMethod.Post, new { @class = "mon-inline" }))
+                        { <button class="btn btn-default btn-xs" type="submit">Desligar</button> }
+                    }
+                    else
+                    {
+                        using (Html.BeginForm("LigarMaquina", "Salas", new { id = Model.Sala.Numero, pc = m.NumeroNaSala }, FormMethod.Post, new { @class = "mon-inline" }))
+                        { <button class="btn btn-padrao btn-xs" type="submit">Ligar</button> }
+                    }
+                </td>
             </tr>
         }
         </tbody>

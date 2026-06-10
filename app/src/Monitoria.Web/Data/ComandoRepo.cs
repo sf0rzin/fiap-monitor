@@ -31,6 +31,21 @@ namespace Monitoria.Web.Data
                     new { numero = numeroSala, tipo, sol = solicitanteId });
         }
 
+        // Enfileira um comando para UMA máquina (controle por PC: professor fica ligado,
+        // acorda/desliga alunos individualmente).
+        public static int EnfileirarParaMaquina(int numeroSala, int numeroNaSala, string tipo, Guid solicitanteId)
+        {
+            using (var c = Db.Open())
+                return c.Execute(@"
+                    INSERT INTO comando_maquina (maquina_id, sala_id, tipo, solicitante_id, servidor_relay_id, deadline_at)
+                    SELECT m.id, m.sala_id, cast(@tipo AS comando_tipo_enum), @sol, rs.relay_id, now() + interval '60 seconds'
+                    FROM maquina m
+                    JOIN sala s ON s.id = m.sala_id
+                    LEFT JOIN relay_sala rs ON rs.sala_id = m.sala_id
+                    WHERE s.numero = @numero AND m.numero_na_sala = @pc AND m.ativa",
+                    new { numero = numeroSala, pc = numeroNaSala, tipo, sol = solicitanteId });
+        }
+
         // O relay PUXA a fila: marca os pendentes como 'enviado' e os retorna (pull-only).
         // ESCOPADO por relay (X-Relay-Id): cada servidor só puxa os comandos da SUA sala,
         // pra dois relays (201 Linux e 202 Windows) não competirem pela mesma fila.
