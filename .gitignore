@@ -90,3 +90,9 @@ ssm-params.json
 .last-cid
 control-deploy-*.txt
 infra/deploy/diag*.ps1
+
+# Docs internos — mantidos localmente, fora do repo (planejamento/apresentação/meta)
+docs/DECISOES.md
+docs/DEMO.md
+docs/QA-BANCA.md
+docs/DESAFIOS-PRODUCAO.md
