@@ -11,10 +11,10 @@ namespace Monitoria.Web.Data
         {
             const string sql = @"
                 SELECT s.id, s.numero, s.andar_id AS AndarId, a.numero AS AndarNumero,
-                       s.netblock_cidr::text AS NetblockCidr, host(s.ip_professor) AS IpProfessor,
+                       s.netblock_cidr AS NetblockCidr, s.ip_professor AS IpProfessor,
                        (SELECT count(*) FROM maquina m WHERE m.sala_id = s.id) AS QtdMaquinas,
                        (SELECT count(*) FROM maquina m JOIN health_snapshot_atual h ON h.maquina_id = m.id
-                          WHERE m.sala_id = s.id AND h.online) AS QtdOnline,
+                          WHERE m.sala_id = s.id AND h.online = 1) AS QtdOnline,
                        (SELECT count(*) FROM maquina m JOIN health_snapshot_atual h ON h.maquina_id = m.id
                           WHERE m.sala_id = s.id AND h.alerta IS NOT NULL) AS QtdAlertas
                 FROM sala s JOIN andar a ON a.id = s.andar_id
@@ -30,17 +30,17 @@ namespace Monitoria.Web.Data
             {
                 const string sqlSala = @"
                     SELECT s.id, s.numero, s.andar_id AS AndarId, a.numero AS AndarNumero,
-                           s.netblock_cidr::text AS NetblockCidr, host(s.ip_professor) AS IpProfessor
+                           s.netblock_cidr AS NetblockCidr, s.ip_professor AS IpProfessor
                     FROM sala s JOIN andar a ON a.id = s.andar_id WHERE s.numero = @numeroSala";
                 var sala = c.QueryFirstOrDefault<Sala>(sqlSala, new { numeroSala });
                 if (sala == null) return null;
 
                 const string sqlMaqs = @"
                     SELECT m.numero_na_sala AS NumeroNaSala, m.papel AS Papel, m.hostname AS Hostname,
-                           host(m.ip) AS Ip, m.mac::text AS Mac,
-                           COALESCE(h.online, false) AS Online,
-                           h.cpu_pct::float8 AS CpuPct, h.mem_pct::float8 AS MemPct,
-                           h.disco_livre_gb::float8 AS DiscoLivreGb, h.temp_cpu_c::float8 AS TempCpuC,
+                           m.ip AS Ip, m.mac AS Mac,
+                           CAST(COALESCE(h.online, 0) AS BIT) AS Online,
+                           CAST(h.cpu_pct AS FLOAT) AS CpuPct, CAST(h.mem_pct AS FLOAT) AS MemPct,
+                           CAST(h.disco_livre_gb AS FLOAT) AS DiscoLivreGb, CAST(h.temp_cpu_c AS FLOAT) AS TempCpuC,
                            h.uptime_seg AS UptimeSeg, h.coletado_em AS ColetadoEm,
                            h.componentes_ok AS ComponentesOk, h.alerta AS Alerta
                     FROM maquina m
