@@ -31,16 +31,35 @@ namespace Monitoria.Web.Data
                     new { numero = numeroSala, tipo, sol = solicitanteId });
         }
 
+        // Enfileira um comando para UMA máquina (controle por PC: professor fica ligado,
+        // acorda/desliga alunos individualmente).
+        public static int EnfileirarParaMaquina(int numeroSala, int numeroNaSala, string tipo, Guid solicitanteId)
+        {
+            using (var c = Db.Open())
+                return c.Execute(@"
+                    INSERT INTO comando_maquina (maquina_id, sala_id, tipo, solicitante_id, servidor_relay_id, deadline_at)
+                    SELECT m.id, m.sala_id, cast(@tipo AS comando_tipo_enum), @sol, rs.relay_id, now() + interval '60 seconds'
+                    FROM maquina m
+                    JOIN sala s ON s.id = m.sala_id
+                    LEFT JOIN relay_sala rs ON rs.sala_id = m.sala_id
+                    WHERE s.numero = @numero AND m.numero_na_sala = @pc AND m.ativa",
+                    new { numero = numeroSala, pc = numeroNaSala, tipo, sol = solicitanteId });
+        }
+
         // O relay PUXA a fila: marca os pendentes como 'enviado' e os retorna (pull-only).
-        public static List<ComandoFila> Fila()
+        // ESCOPADO por relay (X-Relay-Id): cada servidor só puxa os comandos da SUA sala,
+        // pra dois relays (201 Linux e 202 Windows) não competirem pela mesma fila.
+        // Sem relayId válido -> nada (default seguro, evita corrida).
+        public static List<ComandoFila> Fila(string relayId)
         {
             using (var c = Db.Open())
                 return c.Query<ComandoFila>(@"
                     UPDATE comando_maquina c SET status = 'enviado', enviado_em = now()
                     FROM maquina m
                     WHERE c.maquina_id = m.id AND c.status = 'enfileirado'
+                      AND c.servidor_relay_id = cast(@rid AS uuid)
                     RETURNING c.id AS Id, c.tipo::text AS Tipo, c.maquina_id AS MaquinaId,
-                              host(m.ip) AS Ip, m.mac::text AS Mac").ToList();
+                              host(m.ip) AS Ip, m.mac::text AS Mac", new { rid = relayId }).ToList();
         }
 
         // O relay confirma a execução. Em executado, reflete o estado de energia da máquina.

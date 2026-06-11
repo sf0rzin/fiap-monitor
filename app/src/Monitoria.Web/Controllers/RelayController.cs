@@ -16,7 +16,8 @@ namespace Monitoria.Web.Controllers
         public ActionResult Fila()
         {
             if (!RelayAutorizado()) return new HttpStatusCodeResult(401, "relay nao autorizado");
-            return Json(ComandoRepo.Fila(), JsonRequestBehavior.AllowGet);
+            var relayId = Request.Headers["X-Relay-Id"]; // cada relay puxa só a fila da sua sala
+            return Json(ComandoRepo.Fila(relayId), JsonRequestBehavior.AllowGet);
         }
 
         // O relay confirma a execução.
