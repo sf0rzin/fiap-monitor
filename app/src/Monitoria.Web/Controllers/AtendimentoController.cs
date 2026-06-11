@@ -19,8 +19,17 @@ namespace Monitoria.Web.Controllers
         [HttpPost]
         public ActionResult Assumir(long id)
         {
-            if (!ChamadoRepo.Assumir(id, MonitorAtual.Id, MonitorAtual.Nome))
+            if (ChamadoRepo.Assumir(id, MonitorAtual.Id, MonitorAtual.Nome))
+            {
+                // o aluno vê na hora quem assumiu (mensagem de sistema via SignalR)
+                var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema",
+                    MonitorAtual.Nome + " assumiu seu atendimento e já vai te ajudar.");
+                ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
+            }
+            else
+            {
                 TempData["flash"] = "Esse chamado já foi assumido por outro monitor.";
+            }
             return RedirectToAction("Chat", new { id });
         }
 
@@ -50,7 +59,7 @@ namespace Monitoria.Web.Controllers
         public ActionResult Resolver(long id)
         {
             ChamadoRepo.Resolver(id, MonitorAtual.Id);
-            TempData["flash"] = "Chamado resolvido. ✅";
+            TempData["flash"] = "Chamado resolvido.";
             return RedirectToAction("Index");
         }
 

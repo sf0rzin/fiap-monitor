@@ -40,6 +40,10 @@ namespace Monitoria.Web.Data
                 string codigo = (string)novo.codigo;
                 c.Execute("INSERT INTO conversa (chamado_id) VALUES (@id)", new { id });
                 c.Execute("INSERT INTO chamado_evento (chamado_id, tipo, ator_nome) VALUES (@id, 'aberto', @nome)", new { id, nome });
+                // mensagem de boas-vindas — o aluno já abre o chat com um retorno
+                c.Execute(@"INSERT INTO mensagem_chat (conversa_id, autor_nome, autor_papel, corpo)
+                            SELECT cv.id, 'Sistema', 'sistema', 'Recebemos seu chamado! Você está na fila e um monitor já vai te atender por aqui.'
+                            FROM conversa cv WHERE cv.chamado_id = @id", new { id });
                 return new ChamadoCriado { Id = id, Codigo = codigo };
             }
         }

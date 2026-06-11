@@ -1,9 +1,9 @@
 @model IEnumerable<Monitoria.Web.Models.ChamadoItem>
-@{ ViewBag.Title = "Atendimento ao Aluno"; }
+@{ ViewBag.Title = "Atendimento ao Aluno/Professor"; }
 
 @if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
-<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Atendimento ao Aluno</h1>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Atendimento ao Aluno/Professor</h1>
 
 <div class="bloco">
     <h2>Fila do andar @ViewBag.Andar <small class="mon-muted">&mdash; @ViewBag.Monitor</small></h2>
