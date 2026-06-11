@@ -52,5 +52,6 @@ variable "salas" {
   }))
   default = {
     "201" = { andar = 2, cidr = "10.3.21.0/24", ip_professor = "10.3.21.100", n_alunos = 3 }
+    "202" = { andar = 2, cidr = "10.3.22.0/24", ip_professor = "10.3.22.100", n_alunos = 2 }
   }
 }

@@ -77,3 +77,16 @@ desktop.ini
 *~
 .idea/
 *.log
+
+# ============================================================
+#  Artefatos de empacotamento/deploy (gerados) + temporários
+# ============================================================
+**/publish/
+**/publish-web/
+**/deploy-stage/
+**/worker.zip
+**/monitoria-app.zip
+ssm-params.json
+.last-cid
+control-deploy-*.txt
+infra/deploy/diag*.ps1
