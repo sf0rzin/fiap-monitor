@@ -29,7 +29,7 @@
     <div class="table-responsive">
     <table class="table table-striped">
         <thead>
-            <tr><th>Chamado</th><th>Solicitante</th><th>Sala</th><th>Andar</th><th>Categoria</th><th>Prioridade</th><th>Status</th></tr>
+            <tr><th>Chamado</th><th>Solicitante</th><th>Sala</th><th>Andar</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
         @foreach (var ch in Model)
@@ -42,11 +42,17 @@
                 <td>@ch.Categoria</td>
                 <td><span class="mon-prio mon-prio-@ch.Prioridade">@ch.Prioridade</span></td>
                 <td><span class="mon-status mon-status-@ch.Status">@ch.Status.Replace("_", " ")</span></td>
+                <td>
+                    @if (ch.Id > 0)
+                    { <a class="btn btn-default btn-xs" href="@Url.Action("Chat", "Atendimento", new { id = ch.Id })">Ver chat</a> }
+                    else
+                    { <span class="mon-muted mon-small">—</span> }
+                </td>
             </tr>
         }
         @if (!Model.Any())
         {
-            <tr><td colspan="7" class="mon-muted">Nenhum chamado no Suporte com esse filtro.</td></tr>
+            <tr><td colspan="8" class="mon-muted">Nenhum chamado no Suporte com esse filtro.</td></tr>
         }
         </tbody>
     </table>
