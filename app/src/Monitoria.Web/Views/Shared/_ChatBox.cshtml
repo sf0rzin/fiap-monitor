@@ -8,7 +8,16 @@
         </div>
     }
 </div>
-<form id="chat-form" class="mon-chat-form" autocomplete="off">
-    <input id="chat-input" class="form-control" placeholder="Escreva uma mensagem..." maxlength="2000" />
-    <button class="btn btn-padrao" type="submit">Enviar</button>
-</form>
+@{ var encerrado = Model.Chamado.Status == "resolvido" || Model.Chamado.Status == "cancelado"; }
+@if (encerrado)
+{
+    <div class="mon-chat-encerrado">Atendimento encerrado.</div>
+}
+else
+{
+    <div id="chat-encerrado" class="mon-chat-encerrado" style="display:none">Atendimento encerrado.</div>
+    <form id="chat-form" class="mon-chat-form" autocomplete="off">
+        <input id="chat-input" class="form-control" placeholder="Escreva uma mensagem..." maxlength="2000" />
+        <button class="btn btn-padrao" type="submit">Enviar</button>
+    </form>
+}

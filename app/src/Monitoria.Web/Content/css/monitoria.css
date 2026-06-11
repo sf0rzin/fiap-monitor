@@ -40,9 +40,10 @@
 .mon-msg-sistema { align-self: center; max-width: 92%; background: #fff8e6; border-color: #f0e2b8; color: #8a6d1a; text-align: center; font-size: 12px; }
 .mon-msg-meta { font-size: 10px; color: #aaa; text-transform: uppercase; }
 .mon-msg-body { font-size: 13px; }
-.mon-chat-form { display: flex; gap: 6px; margin-top: 8px; }
-.mon-chat-form .form-control { flex: 1 1 auto; min-width: 0; }
-.mon-chat-form .btn { flex: 0 0 auto; }
+.mon-chat-form { display: flex; gap: 6px; margin-top: 8px; align-items: stretch; }
+.mon-chat-form .form-control { flex: 1 1 auto !important; width: auto !important; min-width: 0; margin: 0; }
+.mon-chat-form .btn { flex: 0 0 auto !important; width: auto !important; min-width: 0; margin: 0 !important; white-space: nowrap; }
+.mon-chat-encerrado { margin-top: 8px; padding: 10px 12px; background: #eef7ee; border-left: 4px solid #5cb85c; color: #2d6a2d; font-size: 13px; text-align: center; }
 .mon-block { display: block; width: 100%; text-align: center; margin-left: 0 !important; margin-bottom: 6px; }
 .mon-small { font-size: 11px; }
 
