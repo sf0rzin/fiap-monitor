@@ -1,4 +1,4 @@
-# Arquitetura — Project Ampulex
+# Arquitetura — Painel da Monitoria
 
 Documento técnico de referência. Para o panorama e os diagramas de fluxo, ver o [README](../README.md).
 
@@ -39,9 +39,9 @@ erDiagram
 | `POST` | `/Health/Report` | HMAC-SHA256 + allowlist de IP | Ingestão de saúde + diff de furto |
 | `GET` | `/Relay/Fila` | `X-Relay-Secret` + `X-Relay-Id` | Servidor puxa comandos pendentes (marca enviado) |
 | `POST` | `/Relay/Ack` | `X-Relay-Secret` | Confirma execução; reflete energia + audita |
-| `GET` | `/Salas`, `/Salas/Detalhe/{n}` | sessão + RBAC por andar | Painel das salas do andar |
-| `POST` | `/Salas/{Ligar,Desligar}/{n}` | sessão + RBAC | Comando para a sala inteira |
-| `POST` | `/Salas/{Ligar,Desligar}Maquina/{n}?pc=` | sessão + RBAC | Comando por máquina |
+| `GET` | `/Salas`, `/Salas/Detalhe/{n}` | sessão | Painel das salas do andar |
+| `POST` | `/Salas/{Ligar,Desligar}/{n}` | sessão | Comando para a sala inteira |
+| `POST` | `/Salas/{Ligar,Desligar}Maquina/{n}?pc=` | sessão | Comando por máquina |
 | `*` | `/Atendimento`, `/Chamado/*`, `ChatHub` | sessão | Fila, chamado, chat SignalR (M1) |
 
 ## 4. Plano de controle (agentless)
@@ -58,7 +58,6 @@ Por que WinRM a partir de **Windows**: é o cliente nativo e robusto para um par
 ## 5. Segurança
 
 - **HMAC-SHA256** sobre o corpo bruto do health (reserializar quebra a assinatura) + allowlist de IP de origem.
-- **RBAC por andar** — o monitor só age nas salas do seu andar; coordenador vê todos.
 - **Isolamento de rede** — Security Groups garantem que só o servidor de controle alcança a sala.
 - **Least-privilege** — na demo AWS, a role do controle só pode `Start/StopInstances` em instâncias com a tag `controlavel=true`.
 - **Auditoria** append-only de toda decisão e execução.
@@ -70,7 +69,7 @@ Por que WinRM a partir de **Windows**: é o cliente nativo e robusto para um par
 flowchart TB
     Internet -->|HTTPS| CF[CloudFront]
     CF --> Web["EC2 Windows — IIS<br/>Intranet + Painel"]
-    Web <-->|5432| DBx["EC2 Linux — PostgreSQL"]
+    Web <-->|1433| DBx["EC2 Linux — SQL Server (container)"]
     Ctl["EC2 Windows — Servidor de controle<br/>worker .NET 8"] -. pull .-> Web
     subgraph VPC["VPC 10.0.0.0/16 + 10.3.0.0/16 (salas)"]
         Web
@@ -86,6 +85,6 @@ flowchart TB
 
 - **VPC** com bloco secundário `10.3.0.0/16` espelhando o endereçamento real das salas; subnets de sala **sem rota para internet**.
 - **Security Groups:** `web` (80/443/RDP público), `control` (sem inbound público; alcança a sala), `sala` (só aceita do `control`).
-- **EC2:** web (Windows/IIS), db (Linux/Postgres), control (Windows), PCs de sala (Windows).
+- **EC2:** web (Windows/IIS), db (Linux/SQL Server em container), control (Windows), PCs de sala (Windows).
 - **Deploy via SSM** (a AMI Windows não traz AWS CLI → binários descem por URL pré-assinada do S3). Scripts em `infra/deploy/`.
 - **CloudFront** na borda: HTTPS + domínio que passa o filtro de rede do campus.
