@@ -37,8 +37,6 @@ namespace Monitoria.Web.Controllers
         {
             var d = ChamadoRepo.PorId(id);
             if (d == null) return HttpNotFound();
-            if (!MonitorAtual.Coordenador && d.Chamado.AndarNumero != MonitorAtual.Andar)
-                return new HttpStatusCodeResult(403, "Chamado fora do seu andar");
 
             ViewBag.Papel = "monitor";
             ViewBag.AutorNome = MonitorAtual.Nome;
@@ -74,25 +72,25 @@ namespace Monitoria.Web.Controllers
         // Ações de "resolver remoto" — integram M1 (chat) com M2 (sala). Registram uma
         // mensagem de SISTEMA no chat (propagada via SignalR) para os dois lados verem.
         [HttpPost]
-        public ActionResult Acao(long id, string tipo)
+        public ActionResult Acao(long id, string tipo, string rm, int? pc)
         {
             var d = ChamadoRepo.PorId(id);
             if (d == null) return HttpNotFound();
-            if (!MonitorAtual.Coordenador && d.Chamado.AndarNumero != MonitorAtual.Andar)
-                return new HttpStatusCodeResult(403);
 
+            var alvoRm = string.IsNullOrWhiteSpace(rm) ? "" : " (RM " + rm.Trim() + ")";
             string texto;
             switch (tipo)
             {
                 case "wol":
-                    ComandoRepo.EnfileirarParaSala(d.Chamado.SalaNumero, "wol", MonitorAtual.Id);
-                    texto = "Wake-on-LAN enviado para o PC na sala " + d.Chamado.SalaNumero + ".";
+                    int maq = pc ?? 100; // ex.: PC do professor = 100
+                    ComandoRepo.EnfileirarParaMaquina(d.Chamado.SalaNumero, maq, "wol", MonitorAtual.Id);
+                    texto = "Comando de ligar (WoL) enviado para o PC ." + maq + " da sala " + d.Chamado.SalaNumero + ".";
                     break;
                 case "desbloquear":
-                    texto = "Conta do aluno desbloqueada.";
+                    texto = "Conta desbloqueada" + alvoRm + ".";
                     break;
                 case "resetar":
-                    texto = "Senha resetada — tente logar com a senha padrão e troque depois.";
+                    texto = "Senha resetada" + alvoRm + " — peça para logar com a senha padrão e trocar depois.";
                     break;
                 default:
                     return new HttpStatusCodeResult(400);
@@ -101,6 +99,15 @@ namespace Monitoria.Web.Controllers
             var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema", texto);
             ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
             return RedirectToAction("Chat", new { id });
+        }
+
+        // Consulta de aluno por RM — mock determinístico (não há AD/diretório real na demo).
+        [HttpPost]
+        public ActionResult Consultar(string rm)
+        {
+            rm = (rm ?? "").Trim();
+            if (rm.Length == 0) return Json(new { ok = false, erro = "Informe o RM." });
+            return Json(new { ok = true, rm, nome = "Aluno RM" + rm, status = "conta ativa", ultimoAcesso = "hoje, 08:42" });
         }
     }
 }

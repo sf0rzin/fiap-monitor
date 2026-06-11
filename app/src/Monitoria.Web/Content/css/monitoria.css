@@ -76,3 +76,11 @@ section.menu-principal .item-block h3 { color: #ff5fa2; }
     h1 { font-size: 22px; }
     .bloco h2 { font-size: 18px; }
 }
+
+/* Modais (resetar senha / desbloquear / ligar PC) — leves, sem bootstrap.js */
+.mon-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9999; align-items: center; justify-content: center; }
+.mon-modal.aberto { display: flex; }
+.mon-modal-box { background: #fff; border-top: 3px solid #ea0562; padding: 20px; width: 92%; max-width: 380px; }
+.mon-modal-box h3 { margin-top: 0; }
+.mon-modal-box label { font-size: 12px; text-transform: uppercase; color: #888; }
+.mon-modal-acoes { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
