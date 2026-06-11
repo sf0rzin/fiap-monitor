@@ -84,6 +84,10 @@ namespace Monitoria.Web.Controllers
         public ActionResult Resolver(long id)
         {
             ChamadoRepo.Resolver(id, MonitorAtual.Id);
+            // fecha o chat do aluno/professor em tempo real (mensagem + evento de encerramento)
+            var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema", "Atendimento encerrado pelo monitor. Obrigado!");
+            ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
+            ChatHub.Encerrar(id);
             TempData["flash"] = "Chamado resolvido.";
             return RedirectToAction("Index");
         }

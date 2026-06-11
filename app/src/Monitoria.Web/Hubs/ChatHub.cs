@@ -22,5 +22,12 @@ namespace Monitoria.Web.Hubs
             GlobalHost.ConnectionManager.GetHubContext<ChatHub>()
                 .Clients.Group(Grupo(chamadoId)).novaMensagem(mensagem);
         }
+
+        // Avisa os dois lados que o chamado foi encerrado (fecha o chat do aluno em tempo real).
+        public static void Encerrar(long chamadoId)
+        {
+            GlobalHost.ConnectionManager.GetHubContext<ChatHub>()
+                .Clients.Group(Grupo(chamadoId)).chamadoEncerrado();
+        }
     }
 }

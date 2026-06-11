@@ -15,6 +15,7 @@ function initChat(opts) {
 
     var hub = $.connection.chatHub;
     hub.client.novaMensagem = function (m) { append(m); };
+    hub.client.chamadoEncerrado = function () { $('#chat-form').remove(); $('#chat-encerrado').show(); };
     $.connection.hub.start()
         .done(function () { hub.server.entrar(chamadoId); })
         .fail(function () { console.warn('SignalR indisponivel; recarregue para ver novas mensagens'); });
