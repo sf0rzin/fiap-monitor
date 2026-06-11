@@ -48,7 +48,7 @@ namespace Monitoria.Web.Controllers
                 return new HttpStatusCodeResult(403, "Sala fora do seu andar");
 
             ComandoRepo.EnfileirarParaMaquina(numeroSala, pc, tipo, MonitorAtual.Id);
-            TempData["flash"] = label + " enfileirado para o PC ." + pc + " — aguardando o servidor executar (pull-only).";
+            TempData["flash"] = label + " enviado para o PC ." + pc + ".";
             return RedirectToAction("Detalhe", new { id = numeroSala });
         }
 
@@ -59,8 +59,8 @@ namespace Monitoria.Web.Controllers
             if (!MonitorAtual.Coordenador && d.Sala.AndarNumero != MonitorAtual.Andar)
                 return new HttpStatusCodeResult(403, "Sala fora do seu andar");
 
-            var n = ComandoRepo.EnfileirarParaSala(numeroSala, tipo, MonitorAtual.Id);
-            TempData["flash"] = label + " enfileirado para " + n + " máquina(s) — aguardando o relay executar (pull-only).";
+            ComandoRepo.EnfileirarParaSala(numeroSala, tipo, MonitorAtual.Id);
+            TempData["flash"] = label + " enviado para a sala " + numeroSala + ".";
             return RedirectToAction("Detalhe", new { id = numeroSala });
         }
     }

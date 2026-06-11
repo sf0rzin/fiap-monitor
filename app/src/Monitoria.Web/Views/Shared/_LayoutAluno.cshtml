@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title &mdash; Monitoria FIAP</title>
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/tema-fiap.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/monitoria.css")" />
+    <style>
+        body { background: #f2f3f5; }
+        .aluno-top { background: #fff; border-bottom: 3px solid #ea0562; padding: 12px 0; text-align: center; }
+        .aluno-top img { height: 22px; }
+        .aluno-wrap { max-width: 560px; margin: 0 auto; padding: 22px 16px 40px; }
+        .aluno-wrap .bloco { margin: 0; }
+        @@media (min-width: 768px) { .aluno-wrap { padding-top: 40px; } }
+    </style>
+</head>
+<body>
+    <div class="aluno-top">
+        <img src="@Url.Content("~/Content/images/logo-fiap.png")" alt="FIAP" />
+    </div>
+    <div class="aluno-wrap">
+        @RenderBody()
+    </div>
+    <script src="@Url.Content("~/Scripts/jquery-1.9.1.min.js")"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

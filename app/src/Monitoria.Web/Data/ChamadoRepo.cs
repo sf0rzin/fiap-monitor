@@ -40,6 +40,10 @@ namespace Monitoria.Web.Data
                 string codigo = (string)novo.codigo;
                 c.Execute("INSERT INTO conversa (chamado_id) VALUES (@id)", new { id });
                 c.Execute("INSERT INTO chamado_evento (chamado_id, tipo, ator_nome) VALUES (@id, 'aberto', @nome)", new { id, nome });
+                // mensagem de boas-vindas — o aluno já abre o chat com um retorno
+                c.Execute(@"INSERT INTO mensagem_chat (conversa_id, autor_nome, autor_papel, corpo)
+                            SELECT cv.id, 'Sistema', 'sistema', 'Recebemos seu chamado! Você está na fila e um monitor já vai te atender por aqui.'
+                            FROM conversa cv WHERE cv.chamado_id = @id", new { id });
                 return new ChamadoCriado { Id = id, Codigo = codigo };
             }
         }
@@ -53,6 +57,13 @@ namespace Monitoria.Web.Data
                     ORDER BY CASE WHEN ch.status = 'aberto' THEN 0 ELSE 1 END,
                              CASE ch.prioridade WHEN 'alta' THEN 0 WHEN 'media' THEN 1 ELSE 2 END,
                              ch.aberto_em", new { andar = andarNumero }).ToList();
+        }
+
+        // Chamados encaminhados ao Suporte — de TODOS os andares.
+        public static List<ChamadoItem> FilaSuporte()
+        {
+            using (var c = Db.Open())
+                return c.Query<ChamadoItem>(SelectItem + " WHERE ch.encaminhado_suporte = 1 ORDER BY ch.aberto_em DESC").ToList();
         }
 
         public static bool Assumir(long id, Guid monitorId, string monitorNome)

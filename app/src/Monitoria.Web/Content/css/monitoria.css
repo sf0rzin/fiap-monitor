@@ -76,3 +76,24 @@ section.menu-principal .item-block h3 { color: #ff5fa2; }
     h1 { font-size: 22px; }
     .bloco h2 { font-size: 18px; }
 }
+
+/* Modais (resetar senha / desbloquear / ligar PC) — leves, sem bootstrap.js */
+.mon-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9999; align-items: center; justify-content: center; }
+.mon-modal.aberto { display: flex; }
+.mon-modal-box { background: #fff; border-top: 3px solid #ea0562; padding: 20px; width: 92%; max-width: 380px; }
+.mon-modal-box h3 { margin-top: 0; }
+.mon-modal-box label { font-size: 12px; text-transform: uppercase; color: #888; }
+.mon-modal-acoes { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Detalhe expansível do PC (Salas/Detalhe) */
+.mon-pc-row { cursor: pointer; }
+.mon-pc-caret { font-size: 9px; color: #bbb; }
+.mon-pc-caret.aberto { color: #ea0562; }
+.mon-pc-det > td { background: #fafafa; }
+.mon-pc-det-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 18px; padding: 4px 2px; }
+.mon-det-k { color: #aaa; text-transform: uppercase; font-size: 10px; display: block; }
+
+/* Filtros (fila por andar) */
+.mon-filtros { margin: 8px 0 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mon-filtro { padding: 3px 10px; border: 1px solid #ddd; color: #555; text-decoration: none; font-size: 12px; }
+.mon-filtro.ativo { background: #ea0562; border-color: #ea0562; color: #fff; }
