@@ -15,6 +15,7 @@
         @using (Html.BeginForm("Desligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
         { <button class="btn btn-default" type="submit">Desligar todos</button> }
     </div>
+    <p class="mon-small mon-muted" style="margin-bottom:6px">Clique em um PC para ver mais detalhes.</p>
 
     <div class="table-responsive">
     <table class="table table-striped">
@@ -24,9 +25,10 @@
         <tbody>
         @foreach (var m in Model.Maquinas)
         {
-            <tr class="@(m.Online ? "" : "mon-off")@(m.Alerta != null ? " mon-row-alert" : "")">
+            <tr class="mon-pc-row @(m.Online ? "" : "mon-off")@(m.Alerta != null ? " mon-row-alert" : "")" data-det="@m.NumeroNaSala">
                 <td>
                     @if (m.Papel == "professor") { <span class="glyphicon glyphicon-star mon-prof" title="Professor"></span> }
+                    <span class="glyphicon glyphicon-chevron-right mon-pc-caret"></span>
                     <b>.@m.NumeroNaSala</b> <span class="mon-host">@m.Hostname</span>
                 </td>
                 <td>@m.Ip</td>
@@ -50,9 +52,32 @@
                     }
                 </td>
             </tr>
+            <tr class="mon-pc-det" id="det-@m.NumeroNaSala" style="display:none">
+                <td colspan="10">
+                    <div class="mon-pc-det-grid">
+                        <div><span class="mon-det-k">Hostname</span> @(string.IsNullOrEmpty(m.Hostname) ? "—" : m.Hostname)</div>
+                        <div><span class="mon-det-k">MAC</span> @(string.IsNullOrEmpty(m.Mac) ? "—" : m.Mac)</div>
+                        <div><span class="mon-det-k">Papel</span> @m.Papel</div>
+                        <div><span class="mon-det-k">Patrimônio</span> @(string.IsNullOrEmpty(m.Patrimonio) ? "—" : m.Patrimonio)</div>
+                        <div><span class="mon-det-k">Usuário logado</span> @(string.IsNullOrEmpty(m.UsuarioLogado) ? "—" : m.UsuarioLogado)</div>
+                        <div><span class="mon-det-k">Uptime</span> @(m.UptimeSeg.HasValue ? (m.UptimeSeg.Value / 3600) + "h " + (m.UptimeSeg.Value % 3600 / 60) + "m" : "—")</div>
+                        <div><span class="mon-det-k">Inventário</span> @(m.ComponentesOk == true ? "completo" : (m.ComponentesOk == false ? "alerta de furto" : "—"))</div>
+                    </div>
+                </td>
+            </tr>
         }
         </tbody>
     </table>
     </div>
     <p class="mon-fluxo">As ações passam por monitor &rarr; back do intranet &rarr; servidor &rarr; sala (pull-only, auditado).</p>
 </div>
+
+@section scripts {
+    <script>
+        $('.mon-pc-row').on('click', function (e) {
+            if ($(e.target).closest('button, a, form').length) return;
+            $('#det-' + $(this).data('det')).toggle();
+            $(this).find('.mon-pc-caret').toggleClass('aberto');
+        });
+    </script>
+}

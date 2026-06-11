@@ -32,6 +32,8 @@ namespace Monitoria.Web.Models
         public DateTime? ColetadoEm { get; set; }
         public bool? ComponentesOk { get; set; }
         public string Alerta { get; set; }
+        public string Patrimonio { get; set; }
+        public string UsuarioLogado { get; set; }
     }
 
     public class SalaDetalhe

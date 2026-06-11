@@ -19,17 +19,50 @@
         { <button class="btn btn-success mon-block" type="submit">Resolver chamado</button> }
         @using (Html.BeginForm("Encaminhar", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
         { <button class="btn btn-default mon-block" type="submit">Encaminhar ao Suporte</button> }
-        @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Encaminhado ao Movidesk.</div> }
+        @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Encaminhado ao Suporte.</div> }
 
         <hr />
         <div class="mon-small mon-muted" style="margin-bottom:6px">Resolver remoto (sem ir à sala):</div>
-        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "resetar" }, FormMethod.Post))
-        { <button class="btn btn-padrao mon-block" type="submit">Resetar senha</button> }
-        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "desbloquear" }, FormMethod.Post))
-        { <button class="btn btn-padrao mon-block" type="submit">Desbloquear conta</button> }
-        @using (Html.BeginForm("Acao", "Atendimento", new { id = Model.Chamado.Id, tipo = "wol" }, FormMethod.Post))
-        { <button class="btn btn-padrao mon-block" type="submit">Ligar PC (WoL)</button> }
+        <button type="button" class="btn btn-padrao mon-block" id="btn-resetar">Resetar senha</button>
+        <button type="button" class="btn btn-padrao mon-block" id="btn-desbloquear">Desbloquear conta</button>
+        <button type="button" class="btn btn-padrao mon-block" id="btn-ligar">Ligar PC (WoL)</button>
         <a class="btn btn-default mon-block" href="@Url.Action("Detalhe", "Salas", new { id = Model.Chamado.SalaNumero })">Ver saúde da sala</a>
+    </div>
+</div>
+
+@* Modal: conta do aluno (resetar senha / desbloquear) *@
+<div id="modal-conta" class="mon-modal">
+    <div class="mon-modal-box">
+        <h3 id="mc-titulo">Resetar senha</h3>
+        <form method="post" action="@Url.Action("Acao", "Atendimento")">
+            <input type="hidden" name="id" value="@Model.Chamado.Id" />
+            <input type="hidden" name="tipo" id="mc-tipo" value="resetar" />
+            <label>RM do aluno</label>
+            <input name="rm" id="mc-rm" class="form-control" placeholder="Ex.: 550000" autocomplete="off" />
+            <div id="mc-resultado" class="mon-small" style="margin:8px 0;min-height:16px"></div>
+            <div class="mon-modal-acoes">
+                <button type="button" class="btn btn-default" id="mc-consultar">Consultar</button>
+                <button type="submit" class="btn btn-padrao" id="mc-confirmar">Resetar senha</button>
+                <button type="button" class="btn btn-default mon-modal-fechar">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Modal: ligar PC (pede o número da máquina) *@
+<div id="modal-ligar" class="mon-modal">
+    <div class="mon-modal-box">
+        <h3>Ligar PC (Wake-on-LAN)</h3>
+        <form method="post" action="@Url.Action("Acao", "Atendimento")">
+            <input type="hidden" name="id" value="@Model.Chamado.Id" />
+            <input type="hidden" name="tipo" value="wol" />
+            <label>Número do PC na sala <span class="mon-muted">(ex.: professor = 100)</span></label>
+            <input name="pc" type="number" value="100" min="100" class="form-control" />
+            <div class="mon-modal-acoes">
+                <button type="submit" class="btn btn-padrao">Ligar</button>
+                <button type="button" class="btn btn-default mon-modal-fechar">Cancelar</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -39,5 +72,24 @@
     <script src="@Url.Content("~/Scripts/chat.js")"></script>
     <script>
         initChat({ chamadoId: @Model.Chamado.Id, meuPapel: 'monitor', meuNome: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject((string)ViewBag.AutorNome)), sendUrl: '@ViewBag.SendUrl' });
+
+        function abrirConta(tipo, titulo) {
+            $('#mc-tipo').val(tipo); $('#mc-titulo').text(titulo); $('#mc-confirmar').text(titulo);
+            $('#mc-rm').val(''); $('#mc-resultado').html('');
+            $('#modal-conta').addClass('aberto');
+        }
+        $('#btn-resetar').on('click', function () { abrirConta('resetar', 'Resetar senha'); });
+        $('#btn-desbloquear').on('click', function () { abrirConta('desbloquear', 'Desbloquear conta'); });
+        $('#btn-ligar').on('click', function () { $('#modal-ligar').addClass('aberto'); });
+        $('.mon-modal-fechar').on('click', function () { $(this).closest('.mon-modal').removeClass('aberto'); });
+        $('.mon-modal').on('click', function (e) { if (e.target === this) $(this).removeClass('aberto'); });
+        $('#mc-consultar').on('click', function () {
+            var rm = $('#mc-rm').val();
+            $('#mc-resultado').text('consultando...');
+            $.post('@Url.Action("Consultar", "Atendimento")', { rm: rm }, function (r) {
+                if (r.ok) { $('#mc-resultado').html('<b>' + r.nome + '</b> &middot; ' + r.status + ' &middot; último acesso ' + r.ultimoAcesso); }
+                else { $('#mc-resultado').text(r.erro || 'não encontrado'); }
+            });
+        });
     </script>
 }
