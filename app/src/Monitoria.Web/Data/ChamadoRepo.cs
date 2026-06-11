@@ -11,7 +11,7 @@ namespace Monitoria.Web.Data
         private const string SelectItem = @"
             SELECT ch.id, ch.codigo, ch.solicitante_nome AS SolicitanteNome, s.numero AS SalaNumero,
                    a.numero AS AndarNumero, ch.titulo, ch.descricao, cp.nome AS Categoria,
-                   ch.prioridade, ch.status::text AS Status, u.nome AS MonitorNome,
+                   ch.prioridade, ch.status AS Status, u.nome AS MonitorNome,
                    ch.encaminhado_suporte AS EncaminhadoSuporte, ch.aberto_em AS AbertoEm
             FROM chamado ch
             JOIN sala s ON s.id = ch.sala_id
@@ -31,10 +31,10 @@ namespace Monitoria.Web.Data
             {
                 var novo = c.QueryFirst(@"
                     INSERT INTO chamado (codigo, solicitante_nome, sala_id, categoria_id, titulo, descricao, prioridade, status, origem)
-                    SELECT 'CHM-' || to_char(now(),'YYMMDD-HH24MISSUS'), @nome, s.id, @cat, @titulo, @desc,
+                    OUTPUT inserted.id, inserted.codigo
+                    SELECT 'CHM-' + FORMAT(SYSUTCDATETIME(),'yyMMdd-HHmmssffffff'), @nome, s.id, @cat, @titulo, @desc,
                            COALESCE((SELECT prioridade_padrao FROM categoria_problema WHERE id = @cat), 'media'), 'aberto', 'web'
-                    FROM sala s WHERE s.numero = @sala
-                    RETURNING id, codigo", new { sala = salaNumero, nome, cat = categoriaId, titulo, desc = descricao });
+                    FROM sala s WHERE s.numero = @sala", new { sala = salaNumero, nome, cat = categoriaId, titulo, desc = descricao });
 
                 long id = (long)novo.id;
                 string codigo = (string)novo.codigo;
@@ -50,7 +50,7 @@ namespace Monitoria.Web.Data
             using (var c = Db.Open())
                 return c.Query<ChamadoItem>(SelectItem + @"
                     WHERE a.numero = @andar " + filtro + @"
-                    ORDER BY (ch.status = 'aberto') DESC,
+                    ORDER BY CASE WHEN ch.status = 'aberto' THEN 0 ELSE 1 END,
                              CASE ch.prioridade WHEN 'alta' THEN 0 WHEN 'media' THEN 1 ELSE 2 END,
                              ch.aberto_em", new { andar = andarNumero }).ToList();
         }
@@ -59,7 +59,7 @@ namespace Monitoria.Web.Data
         {
             using (var c = Db.Open())
             {
-                var n = c.Execute(@"UPDATE chamado SET status = 'em_atendimento', monitor_assumiu_id = @m, assumido_em = now()
+                var n = c.Execute(@"UPDATE chamado SET status = 'em_atendimento', monitor_assumiu_id = @m, assumido_em = SYSUTCDATETIME()
                                     WHERE id = @id AND status = 'aberto'", new { id, m = monitorId });
                 if (n == 0) return false;
                 c.Execute("INSERT INTO chamado_evento (chamado_id, tipo, ator_id, ator_nome) VALUES (@id, 'assumido', @m, @nome)",
@@ -91,8 +91,9 @@ namespace Monitoria.Web.Data
             {
                 var row = c.QueryFirst(@"
                     INSERT INTO mensagem_chat (conversa_id, autor_id, autor_nome, autor_papel, corpo)
-                    SELECT cv.id, @aid, @nome, @papel, @corpo FROM conversa cv WHERE cv.chamado_id = @cid
-                    RETURNING enviada_em", new { cid = chamadoId, aid = autorId, nome = autorNome, papel = autorPapel, corpo });
+                    OUTPUT inserted.enviada_em
+                    SELECT cv.id, @aid, @nome, @papel, @corpo FROM conversa cv WHERE cv.chamado_id = @cid",
+                    new { cid = chamadoId, aid = autorId, nome = autorNome, papel = autorPapel, corpo });
                 return new MensagemVm { AutorNome = autorNome, AutorPapel = autorPapel, Corpo = corpo, EnviadaEm = (DateTime)row.enviada_em };
             }
         }
@@ -101,7 +102,7 @@ namespace Monitoria.Web.Data
         {
             using (var c = Db.Open())
             {
-                c.Execute("UPDATE chamado SET status = 'resolvido', resolvido_em = now() WHERE id = @id", new { id });
+                c.Execute("UPDATE chamado SET status = 'resolvido', resolvido_em = SYSUTCDATETIME() WHERE id = @id", new { id });
                 c.Execute("INSERT INTO chamado_evento (chamado_id, tipo, ator_id) VALUES (@id, 'resolvido', @m)", new { id, m = monitorId });
             }
         }
@@ -110,9 +111,9 @@ namespace Monitoria.Web.Data
         {
             using (var c = Db.Open())
             {
-                c.Execute("UPDATE chamado SET encaminhado_suporte = true WHERE id = @id", new { id });
+                c.Execute("UPDATE chamado SET encaminhado_suporte = 1 WHERE id = @id", new { id });
                 c.Execute(@"INSERT INTO chamado_evento (chamado_id, tipo, ator_id, detalhe)
-                            VALUES (@id, 'encaminhado', @m, cast('{""destino"":""Movidesk""}' AS jsonb))", new { id, m = monitorId });
+                            VALUES (@id, 'encaminhado', @m, '{""destino"":""Movidesk""}')", new { id, m = monitorId });
             }
         }
     }

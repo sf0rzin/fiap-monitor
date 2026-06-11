@@ -49,6 +49,13 @@ resource "aws_security_group" "relay" {
     security_groups = [aws_security_group.web.id]
   }
   ingress {
+    description     = "SQL Server a partir do web"
+    from_port       = 1433
+    to_port         = 1433
+    protocol        = "tcp"
+    security_groups = [aws_security_group.web.id]
+  }
+  ingress {
     description = "Admin SSH (restrinja via admin_cidr)"
     from_port   = 22
     to_port     = 22
