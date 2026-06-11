@@ -2,10 +2,15 @@
 -- Porte do schema Postgres (db/migrations/0001_init.sql). Aplicado em base nova.
 -- Tipos de rede como NVARCHAR; enums como CHECK; UUID via UNIQUEIDENTIFIER/NEWID().
 
+-- Filtered indexes (WHERE) exigem estas opções de sessão ligadas.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- ===================== Pessoas =====================
 CREATE TABLE usuario (
   id        UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
-  entra_oid NVARCHAR(128) NULL UNIQUE,
+  entra_oid NVARCHAR(128) NULL,   -- sem UNIQUE: SQL Server só permite 1 NULL em coluna UNIQUE
   email     NVARCHAR(256) NOT NULL UNIQUE,
   nome      NVARCHAR(256) NOT NULL,
   ra        NVARCHAR(64) NULL,

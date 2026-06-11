@@ -22,7 +22,7 @@ Write-Output ("STEP2 webconfig=" + (Test-Path C:\inetpub\monitoria\Web.config))
 $wc = 'C:\inetpub\monitoria\Web.config'
 [xml]$x = Get-Content $wc
 foreach ($a in $x.configuration.connectionStrings.add) {
-  if ($a.name -eq 'Monitoria') { $a.connectionString = "Host=$dbip;Port=5432;Database=monitoria;Username=postgres;Password=dev" }
+  if ($a.name -eq 'Monitoria') { $a.connectionString = "Server=$dbip,1433;Database=monitoria;User Id=sa;Password=Monitoria!Dev2026;TrustServerCertificate=True;Encrypt=False" }
 }
 $x.Save($wc)
 Write-Output "STEP3 connstring set"
