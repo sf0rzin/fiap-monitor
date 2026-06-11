@@ -91,5 +91,22 @@
                 else { $('#mc-resultado').text(r.erro || 'não encontrado'); }
             });
         });
+
+        // Resetar/Desbloquear via AJAX — mostra o resultado (e a senha) no próprio dialog.
+        $('#modal-conta form').on('submit', function (e) {
+            e.preventDefault();
+            $.post('@Url.Action("Acao", "Atendimento")', { id: @Model.Chamado.Id, tipo: $('#mc-tipo').val(), rm: $('#mc-rm').val() }, function (r) {
+                if (r.ok && r.senha) {
+                    $('#mc-resultado').html('Senha temporária: <b id="mc-senha">' + r.senha + '</b> <button type="button" class="btn btn-default btn-xs" id="mc-copiar">copiar</button><div class="mon-small mon-muted">passe esta senha ao aluno.</div>');
+                } else if (r.ok) {
+                    $('#mc-resultado').html('<span class="mon-status-resolvido">Feito.</span>');
+                } else { $('#mc-resultado').text(r.erro || 'erro'); }
+            });
+        });
+        $('#modal-conta').on('click', '#mc-copiar', function () {
+            var t = $('<textarea>').val($('#mc-senha').text()).css({ position: 'fixed', opacity: 0 }).appendTo('body');
+            t[0].select(); try { document.execCommand('copy'); } catch (e) { }
+            t.remove(); $(this).text('copiado!');
+        });
     </script>
 }
