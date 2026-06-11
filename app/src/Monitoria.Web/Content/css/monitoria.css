@@ -41,7 +41,8 @@
 .mon-msg-meta { font-size: 10px; color: #aaa; text-transform: uppercase; }
 .mon-msg-body { font-size: 13px; }
 .mon-chat-form { display: flex; gap: 6px; margin-top: 8px; }
-.mon-chat-form .form-control { flex: 1; }
+.mon-chat-form .form-control { flex: 1 1 auto; min-width: 0; }
+.mon-chat-form .btn { flex: 0 0 auto; }
 .mon-block { display: block; width: 100%; text-align: center; margin-left: 0 !important; margin-bottom: 6px; }
 .mon-small { font-size: 11px; }
 
@@ -75,6 +76,8 @@ section.menu-principal .item-block h3 { color: #ff5fa2; }
     .table-responsive .table .btn-xs { white-space: nowrap; }
     h1 { font-size: 22px; }
     .bloco h2 { font-size: 18px; }
+    .mon-chat-form .btn { padding-left: 12px; padding-right: 12px; }
+    .mon-chat-msgs { height: 56vh; }
 }
 
 /* Modais (resetar senha / desbloquear / ligar PC) — leves, sem bootstrap.js */

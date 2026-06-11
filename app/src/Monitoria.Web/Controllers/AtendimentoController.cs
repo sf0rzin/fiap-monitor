@@ -105,7 +105,7 @@ namespace Monitoria.Web.Controllers
             if (d == null) return HttpNotFound();
 
             var alvoRm = string.IsNullOrWhiteSpace(rm) ? "" : " (RM " + rm.Trim() + ")";
-            string texto;
+            string texto; string senha = null;
             switch (tipo)
             {
                 case "wol":
@@ -117,7 +117,8 @@ namespace Monitoria.Web.Controllers
                     texto = "Conta desbloqueada" + alvoRm + ".";
                     break;
                 case "resetar":
-                    texto = "Senha resetada" + alvoRm + " — peça para logar com a senha padrão e trocar depois.";
+                    senha = GerarSenhaTemp();
+                    texto = "Senha resetada" + alvoRm + ".";
                     break;
                 default:
                     return new HttpStatusCodeResult(400);
@@ -125,7 +126,19 @@ namespace Monitoria.Web.Controllers
 
             var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema", texto);
             ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
-            return RedirectToAction("Chat", new { id });
+
+            // wol vem de form (recarrega); resetar/desbloquear vêm por AJAX (mostram a senha no dialog).
+            if (tipo == "wol") return RedirectToAction("Chat", new { id });
+            return Json(new { ok = true, senha });
+        }
+
+        private static readonly Random _rng = new Random();
+        private static string GerarSenhaTemp()
+        {
+            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+            var sb = new System.Text.StringBuilder("Fiap@");
+            for (int i = 0; i < 6; i++) sb.Append(chars[_rng.Next(chars.Length)]);
+            return sb.ToString();
         }
 
         // Consulta de aluno por RM — mock determinístico (não há AD/diretório real na demo).
