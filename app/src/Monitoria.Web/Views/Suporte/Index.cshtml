@@ -1,0 +1,54 @@
+@model IEnumerable<Monitoria.Web.Models.ChamadoItem>
+@{ ViewBag.Title = "Fila do Suporte"; var af = ViewBag.AndarFiltro as int?; var sf = ViewBag.StatusFiltro as string; }
+
+@if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
+
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-wrench"></span> Fila do Suporte</h1>
+<p><a href="@Url.Action("Index", "Atendimento")" class="mon-back">&laquo; Atendimento</a></p>
+
+<div class="bloco">
+    <h2>Chamados encaminhados <small class="mon-muted">&mdash; todos os andares</small></h2>
+
+    <div class="mon-filtros">
+        <span class="mon-small mon-muted">Andar:</span>
+        <a href="@Url.Action("Index", new { status = sf })" class="mon-filtro @(af == null ? "ativo" : "")">Todos</a>
+        @foreach (var n in new[] { 1, 2, 3, 4, 5 })
+        {
+            <a href="@Url.Action("Index", new { andar = n, status = sf })" class="mon-filtro @(af == n ? "ativo" : "")">@n@(n == 2 ? "º (real)" : "º")</a>
+        }
+    </div>
+    <div class="mon-filtros">
+        <span class="mon-small mon-muted">Status:</span>
+        <a href="@Url.Action("Index", new { andar = af })" class="mon-filtro @(string.IsNullOrEmpty(sf) ? "ativo" : "")">Todos</a>
+        @foreach (var st in new[] { "aberto", "em_atendimento", "resolvido" })
+        {
+            <a href="@Url.Action("Index", new { andar = af, status = st })" class="mon-filtro @(sf == st ? "ativo" : "")">@st.Replace("_", " ")</a>
+        }
+    </div>
+
+    <div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Chamado</th><th>Solicitante</th><th>Sala</th><th>Andar</th><th>Categoria</th><th>Prioridade</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var ch in Model)
+        {
+            <tr>
+                <td><b>@ch.Titulo</b><div class="mon-host">@ch.Codigo &middot; @ch.AbertoEm.ToLocalTime().ToString("HH:mm")</div></td>
+                <td>@ch.SolicitanteNome</td>
+                <td>@ch.SalaNumero</td>
+                <td>@ch.AndarNumero@(ch.AndarNumero == 2 ? "º (real)" : "º")</td>
+                <td>@ch.Categoria</td>
+                <td><span class="mon-prio mon-prio-@ch.Prioridade">@ch.Prioridade</span></td>
+                <td><span class="mon-status mon-status-@ch.Status">@ch.Status.Replace("_", " ")</span></td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7" class="mon-muted">Nenhum chamado no Suporte com esse filtro.</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+</div>

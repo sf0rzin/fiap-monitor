@@ -1,16 +1,27 @@
 @model IEnumerable<Monitoria.Web.Models.ChamadoItem>
-@{ ViewBag.Title = "Atendimento ao Aluno/Professor"; }
+@{ ViewBag.Title = "Atendimento ao Aluno/Professor"; var af = ViewBag.AndarFiltro as int?; }
 
 @if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
 <h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Atendimento ao Aluno/Professor</h1>
 
 <div class="bloco">
-    <h2>Fila do andar @ViewBag.Andar <small class="mon-muted">&mdash; @ViewBag.Monitor</small></h2>
+    <h2>Fila de chamados <small class="mon-muted">&mdash; @ViewBag.Monitor</small>
+        <a href="@Url.Action("Index", "Suporte")" class="mon-back" style="float:right;font-size:12px">Fila do Suporte &raquo;</a></h2>
+
+    <div class="mon-filtros">
+        <span class="mon-small mon-muted">Andar:</span>
+        <a href="@Url.Action("Index")" class="mon-filtro @(af == null ? "ativo" : "")">Todos</a>
+        @foreach (var n in new[] { 1, 2, 3, 4, 5 })
+        {
+            <a href="@Url.Action("Index", new { andar = n })" class="mon-filtro @(af == n ? "ativo" : "")">@n@(n == 2 ? "º (real)" : "º")</a>
+        }
+    </div>
+
     <div class="table-responsive">
     <table class="table table-striped">
         <thead>
-            <tr><th>Chamado</th><th>Aluno</th><th>Sala</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th></th></tr>
+            <tr><th>Chamado</th><th>Aluno/Prof.</th><th>Sala</th><th>Andar</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
         @foreach (var ch in Model)
@@ -19,6 +30,7 @@
                 <td><b>@ch.Titulo</b><div class="mon-host">@ch.Codigo &middot; @ch.AbertoEm.ToLocalTime().ToString("HH:mm")</div></td>
                 <td>@ch.SolicitanteNome</td>
                 <td>@ch.SalaNumero</td>
+                <td>@ch.AndarNumero@(ch.AndarNumero == 2 ? "º (real)" : "º")</td>
                 <td>@ch.Categoria</td>
                 <td><span class="mon-prio mon-prio-@ch.Prioridade">@ch.Prioridade</span></td>
                 <td>
@@ -26,21 +38,28 @@
                     @if (ch.MonitorNome != null) { <div class="mon-host">@ch.MonitorNome</div> }
                 </td>
                 <td>
-                    @if (ch.Status == "aberto")
+                    @if (ch.Id > 0)
                     {
-                        using (Html.BeginForm("Assumir", "Atendimento", new { id = ch.Id }, FormMethod.Post, new { @class = "mon-inline" }))
-                        { <button class="btn btn-padrao" type="submit">Assumir</button> }
+                        if (ch.Status == "aberto")
+                        {
+                            using (Html.BeginForm("Assumir", "Atendimento", new { id = ch.Id }, FormMethod.Post, new { @class = "mon-inline" }))
+                            { <button class="btn btn-padrao" type="submit">Assumir</button> }
+                        }
+                        else
+                        {
+                            <a class="btn btn-default" href="@Url.Action("Chat", "Atendimento", new { id = ch.Id })">Abrir chat</a>
+                        }
                     }
                     else
                     {
-                        <a class="btn btn-default" href="@Url.Action("Chat", "Atendimento", new { id = ch.Id })">Abrir chat</a>
+                        <span class="mon-muted mon-small">outro andar</span>
                     }
                 </td>
             </tr>
         }
         @if (!Model.Any())
         {
-            <tr><td colspan="7" class="mon-muted">Nenhum chamado na fila do seu andar.</td></tr>
+            <tr><td colspan="8" class="mon-muted">Nenhum chamado nesse filtro.</td></tr>
         }
         </tbody>
     </table>

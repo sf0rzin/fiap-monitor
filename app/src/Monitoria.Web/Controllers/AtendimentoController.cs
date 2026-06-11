@@ -1,19 +1,46 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 using Monitoria.Web.Auth;
 using Monitoria.Web.Data;
 using Monitoria.Web.Hubs;
+using Monitoria.Web.Models;
 
 namespace Monitoria.Web.Controllers
 {
     // Lado do MONITOR: fila por andar, assumir, chat, resolver, encaminhar.
     public class AtendimentoController : Controller
     {
-        public ActionResult Index()
+        public ActionResult Index(int? andar)
         {
-            var fila = ChamadoRepo.FilaPorAndar(MonitorAtual.Andar, true);
+            // Andar 2 é o real (rodando na AWS); os outros são mock pra mostrar volume.
+            var fila = new List<ChamadoItem>();
+            fila.AddRange(ChamadoRepo.FilaPorAndar(MonitorAtual.Andar, true));
+            fila.AddRange(MockOutrosAndares());
+            if (andar.HasValue) fila = fila.Where(c => c.AndarNumero == andar.Value).ToList();
+            fila = fila.OrderByDescending(c => c.Status == "aberto")
+                       .ThenBy(c => c.AbertoEm).ToList();
+
             ViewBag.Andar = MonitorAtual.Andar;
+            ViewBag.AndarFiltro = andar;
             ViewBag.Monitor = MonitorAtual.Nome;
             return View(fila);
+        }
+
+        // Chamados mockados de outros andares (Id = 0 => somente leitura na fila).
+        private static List<ChamadoItem> MockOutrosAndares()
+        {
+            var t = DateTime.Now;
+            return new List<ChamadoItem>
+            {
+                new ChamadoItem { Id = 0, Codigo = "CHM-301", SolicitanteNome = "Bruno Alves",  SalaNumero = 301, AndarNumero = 3, Titulo = "Sem acesso à internet", Categoria = "Sem acesso à internet", Prioridade = "media", Status = "aberto",          AbertoEm = t.AddMinutes(-4) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-302", SolicitanteNome = "Carla Dias",   SalaNumero = 305, AndarNumero = 3, Titulo = "Projetor não liga",      Categoria = "Projetor / TV",         Prioridade = "media", Status = "em_atendimento", MonitorNome = "Monitor do 3º Andar", AbertoEm = t.AddMinutes(-12) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-401", SolicitanteNome = "Prof. Lima",   SalaNumero = 402, AndarNumero = 4, Titulo = "Conta bloqueada",        Categoria = "Conta bloqueada",       Prioridade = "alta",  Status = "aberto",          AbertoEm = t.AddMinutes(-2) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-402", SolicitanteNome = "Diego Souza",  SalaNumero = 410, AndarNumero = 4, Titulo = "Ar-condicionado",        Categoria = "Ar-condicionado",       Prioridade = "baixa", Status = "aberto",          AbertoEm = t.AddMinutes(-20) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-101", SolicitanteNome = "Ana Paula",    SalaNumero = 105, AndarNumero = 1, Titulo = "Esqueci a senha",        Categoria = "Esqueci a senha",       Prioridade = "alta",  Status = "aberto",          AbertoEm = t.AddMinutes(-7) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-501", SolicitanteNome = "Prof. Rocha",  SalaNumero = 503, AndarNumero = 5, Titulo = "Mouse sem funcionar",    Categoria = "Periférico (mouse/teclado)", Prioridade = "baixa", Status = "resolvido", MonitorNome = "Monitor do 5º Andar", AbertoEm = t.AddMinutes(-35) },
+            };
         }
 
         [HttpPost]
@@ -65,8 +92,8 @@ namespace Monitoria.Web.Controllers
         public ActionResult Encaminhar(long id)
         {
             ChamadoRepo.Encaminhar(id, MonitorAtual.Id);
-            TempData["flash"] = "Encaminhado ao Suporte (Movidesk).";
-            return RedirectToAction("Chat", new { id });
+            TempData["flash"] = "Chamado encaminhado ao Suporte.";
+            return RedirectToAction("Index", "Suporte");
         }
 
         // Ações de "resolver remoto" — integram M1 (chat) com M2 (sala). Registram uma

@@ -59,6 +59,13 @@ namespace Monitoria.Web.Data
                              ch.aberto_em", new { andar = andarNumero }).ToList();
         }
 
+        // Chamados encaminhados ao Suporte — de TODOS os andares.
+        public static List<ChamadoItem> FilaSuporte()
+        {
+            using (var c = Db.Open())
+                return c.Query<ChamadoItem>(SelectItem + " WHERE ch.encaminhado_suporte = 1 ORDER BY ch.aberto_em DESC").ToList();
+        }
+
         public static bool Assumir(long id, Guid monitorId, string monitorNome)
         {
             using (var c = Db.Open())

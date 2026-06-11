@@ -37,11 +37,11 @@ namespace Monitoria.Web.Data
 
                 const string sqlMaqs = @"
                     SELECT m.numero_na_sala AS NumeroNaSala, m.papel AS Papel, m.hostname AS Hostname,
-                           m.ip AS Ip, m.mac AS Mac,
+                           m.ip AS Ip, m.mac AS Mac, m.patrimonio AS Patrimonio,
                            CAST(COALESCE(h.online, 0) AS BIT) AS Online,
                            CAST(h.cpu_pct AS FLOAT) AS CpuPct, CAST(h.mem_pct AS FLOAT) AS MemPct,
                            CAST(h.disco_livre_gb AS FLOAT) AS DiscoLivreGb, CAST(h.temp_cpu_c AS FLOAT) AS TempCpuC,
-                           h.uptime_seg AS UptimeSeg, h.coletado_em AS ColetadoEm,
+                           h.uptime_seg AS UptimeSeg, h.coletado_em AS ColetadoEm, h.usuario_logado AS UsuarioLogado,
                            h.componentes_ok AS ComponentesOk, h.alerta AS Alerta
                     FROM maquina m
                     LEFT JOIN health_snapshot_atual h ON h.maquina_id = m.id
