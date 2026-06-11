@@ -65,3 +65,14 @@ section.menu-principal .item-block h3 { color: #ff5fa2; }
 /* Mockup da mesa (QR) */
 .mon-mesa { display: flex; justify-content: center; padding: 24px 0; }
 .mon-qr { display: flex; justify-content: center; margin: 14px 0; }
+
+/* Mobile: tabelas densas rolam na horizontal (.table-responsive nas views);
+   botões de ação da sala empilham; títulos/tabela encolhem. */
+@media (max-width: 600px) {
+    .mon-actions .btn { display: block; width: 100%; margin: 0 0 6px; }
+    .table-responsive { border: 0; }
+    .table-responsive .table { font-size: 12px; }
+    .table-responsive .table .btn-xs { white-space: nowrap; }
+    h1 { font-size: 22px; }
+    .bloco h2 { font-size: 18px; }
+}
