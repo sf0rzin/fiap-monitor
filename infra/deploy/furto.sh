@@ -6,7 +6,7 @@
 ACTION=${1:-on}
 PROF="--profile fiap-hackathon --region sa-east-1"; CONTROL=i-0c4b2f35218764d82
 if [ "$ACTION" = "on" ]; then
-  CMD='Set-Content -Path C:\monitoria-control\furto.flag -Value "10.3.22.101|RAM-8GB-SN-BBB222" -Encoding ASCII'
+  CMD="Set-Content -Path C:\\monitoria-control\\furto.flag -Value '10.3.22.101|RAM-8GB-SN-BBB222' -Encoding ASCII"
 else
   CMD='Clear-Content -Path C:\monitoria-control\furto.flag -ErrorAction SilentlyContinue'
 fi
