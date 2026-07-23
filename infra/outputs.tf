@@ -7,7 +7,7 @@ output "public_subnet_id" {
 }
 
 output "sala_subnet_ids" {
-  description = "numero da sala -> id da subnet"
+  description = "Lab number to subnet ID map"
   value       = { for k, s in aws_subnet.sala : k => s.id }
 }
 
@@ -25,12 +25,12 @@ output "sg_sala_id" {
 
 # ---------- Compute ----------
 output "web_public_ip" {
-  description = "IP publico (EIP) da EC2 Windows/IIS"
+  description = "Public EIP of the Windows IIS instance"
   value       = aws_eip.web.public_ip
 }
 
 output "web_url" {
-  description = "URL publica do app"
+  description = "Public application URL"
   value       = "http://${aws_eip.web.public_ip}/"
 }
 
@@ -39,7 +39,7 @@ output "web_instance_id" {
 }
 
 output "db_private_ip" {
-  description = "IP privado da EC2 Linux (Postgres/relay)"
+  description = "Private IP of the Linux database and relay instance"
   value       = aws_instance.db.private_ip
 }
 
@@ -48,7 +48,7 @@ output "db_instance_id" {
 }
 
 output "sala_pc_private_ip" {
-  description = "IP do fake-PC na sala isolada (so o relay alcanca)"
+  description = "Private IP of the isolated demo PC, reachable only by the relay"
   value       = aws_instance.sala_pc.private_ip
 }
 
@@ -57,12 +57,12 @@ output "artifacts_bucket" {
 }
 
 output "ssh_key_path" {
-  description = "Chave privada p/ SSH (Linux) / decriptar senha RDP (Windows)"
+  description = "Private key path for Linux SSH and Windows RDP password decryption"
   value       = local_sensitive_file.private_key.filename
 }
 
 output "windows_password_data" {
-  description = "Senha do Administrator (cifrada; decripte com a chave privada)"
+  description = "Encrypted Windows administrator password; decrypt it with the private key"
   value       = aws_instance.web.password_data
   sensitive   = true
 }

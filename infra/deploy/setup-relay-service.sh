@@ -1,15 +1,15 @@
 #!/bin/bash
-# Instala o relay como serviço systemd na EC2 Linux (sobrevive a reboot + auto-restart).
-# Requer: /opt/relay.py já presente, /root/key.pem (chave SSH p/ a sala), env WEB_IP.
+# Install the relay as a systemd service with boot persistence and automatic restart.
+# Requires /opt/relay.py, /root/key.pem for lab SSH, and the WEB_IP environment variable.
 set -x
 
-# encerra qualquer relay solto iniciado via nohup/setsid
+# Stop any detached relay process previously started through nohup or setsid.
 pkill -f /opt/relay.py 2>/dev/null || true
 sleep 1
 
 cat > /etc/systemd/system/monitoria-relay.service <<EOF
 [Unit]
-Description=Monitoria servidor-relay (pull-only)
+Description=FIAP Monitor pull-only relay server
 After=network-online.target
 
 [Service]

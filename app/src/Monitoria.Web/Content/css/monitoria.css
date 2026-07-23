@@ -1,5 +1,5 @@
-/* Helpers da Monitoria — coerentes com o tema do intranet (flat, quadrado, cores FIAP).
-   Os componentes (botões, tabelas, .bloco, form) vêm do tema-fiap.css. */
+/* FIAP Monitor helpers that match the intranet's flat visual language and FIAP palette.
+   Buttons, tables, blocks, and forms inherit from tema-fiap.css. */
 
 .mon-muted { color: #999; }
 .mon-back { color: #ea0562; text-decoration: none; font-family: "gotham_htf_bold"; text-transform: uppercase; font-size: 12px; }
@@ -9,7 +9,7 @@
 .mon-flash { background: #eef7ee; border-left: 4px solid #5cb85c; color: #2d6a2d; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; }
 .mon-flash-erro { background: #fdeeee; border-left-color: #d9534f; color: #a33; }
 
-/* Status / prioridade — texto chapado, sem pílula arredondada */
+/* Status and priority labels use flat text without rounded pills. */
 .mon-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .mon-dot.on { background: #5cb85c; }
 .mon-dot.off { background: #bbb; }
@@ -30,7 +30,7 @@
 .mon-sala-net { font-size: 12px; color: #999; }
 .mon-fluxo { margin-top: 14px; font-size: 12px; color: #999; }
 
-/* Chat — flat, quadrado, cores do tema */
+/* Flat, square chat interface using the project color palette. */
 .mon-chat-layout { display: grid; grid-template-columns: 1fr 240px; gap: 16px; }
 @media (max-width: 760px) { .mon-chat-layout { grid-template-columns: 1fr; } }
 .mon-chat-side h3 { margin-top: 0; }
@@ -47,11 +47,10 @@
 .mon-block { display: block; width: 100%; text-align: center; margin-left: 0 !important; margin-bottom: 6px; }
 .mon-small { font-size: 11px; }
 
-/* Itens da Monitoria no "Serviços mais Acessados" */
+/* FIAP Monitor entries in the frequently accessed services section. */
 .lista-mais-acessados a.mon-destaque li { color: #ea0562; font-family: "gotham_htf_bold"; }
 
-/* Menu slide-out clonado: fundo sólido + mostra só a view "Lista" (estilizada pelo tema),
-   escondendo o grid "Bloco" (cujo CSS vive num bundle que não temos). */
+/* Legacy slide-out menu compatibility. */
 section.menu-principal { background-color: #20232a; }
 section.menu-principal .itens-menu { display: none; }
 section.menu-principal .itens-menu.visivel { display: block; }
@@ -64,12 +63,12 @@ section.menu-principal .item-block h3 { display: block; clear: both; margin: 10p
 section.menu-principal .lista-item-block li a, section.menu-principal .item-block a { color: #e6e6e6; }
 section.menu-principal .item-block h3 { color: #ff5fa2; }
 
-/* Mockup da mesa (QR) */
+/* Teacher-desk QR mockup. */
 .mon-mesa { display: flex; justify-content: center; padding: 24px 0; }
 .mon-qr { display: flex; justify-content: center; margin: 14px 0; }
 
 /* Mobile: tabelas densas rolam na horizontal (.table-responsive nas views);
-   botões de ação da sala empilham; títulos/tabela encolhem. */
+   room action buttons stack while headings and tables shrink. */
 @media (max-width: 600px) {
     .mon-actions .btn { display: block; width: 100%; margin: 0 0 6px; }
     .table-responsive { border: 0; }
@@ -81,7 +80,7 @@ section.menu-principal .item-block h3 { color: #ff5fa2; }
     .mon-chat-msgs { height: 56vh; }
 }
 
-/* Modais (resetar senha / desbloquear / ligar PC) — leves, sem bootstrap.js */
+/* Lightweight account and computer-action modals without Bootstrap JavaScript. */
 .mon-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9999; align-items: center; justify-content: center; }
 .mon-modal.aberto { display: flex; }
 .mon-modal-box { background: #fff; border-top: 3px solid #ea0562; padding: 20px; width: 92%; max-width: 380px; }
@@ -89,7 +88,7 @@ section.menu-principal .item-block h3 { color: #ff5fa2; }
 .mon-modal-box label { font-size: 12px; text-transform: uppercase; color: #888; }
 .mon-modal-acoes { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
 
-/* Detalhe expansível do PC (Salas/Detalhe) */
+/* Expandable computer detail in the room dashboard. */
 .mon-pc-row { cursor: pointer; }
 .mon-pc-caret { font-size: 9px; color: #bbb; }
 .mon-pc-caret.aberto { color: #ea0562; }
@@ -97,7 +96,7 @@ section.menu-principal .item-block h3 { color: #ff5fa2; }
 .mon-pc-det-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 18px; padding: 4px 2px; }
 .mon-det-k { color: #aaa; text-transform: uppercase; font-size: 10px; display: block; }
 
-/* Filtros (fila por andar) */
+/* Floor queue filters. */
 .mon-filtros { margin: 8px 0 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .mon-filtro { padding: 3px 10px; border: 1px solid #ddd; color: #555; text-decoration: none; font-size: 12px; }
 .mon-filtro.ativo { background: #ea0562; border-color: #ea0562; color: #fff; }

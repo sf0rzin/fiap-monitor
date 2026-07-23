@@ -1,16 +1,16 @@
 # ============================================================
-#  SEGREDOS E DADOS SENSÍVEIS — NUNCA COMMITAR (LGPD/segurança)
+#  SECRETS AND SENSITIVE DATA — NEVER COMMIT
 # ============================================================
-# Captura do clone do intranet (pode conter PII de aluno)
-clone-intranet/captura/
-clone-intranet/**/captura/
-captura/
-**/captura/
+# Intranet capture output may contain student personal data.
+clone-intranet/capture/
+clone-intranet/**/capture/
+capture/
+**/capture/
 **/intranet-dump/
-# Sessão autenticada do Playwright (cookies de login do Anthony)
+# Authenticated Playwright session cookies.
 **/storageState.json
 **/auth-state.json
-# Segredos / credenciais
+# Secrets and credentials.
 *.pem
 *.key
 *.pfx
@@ -48,7 +48,7 @@ PublishProfiles/
 #  Terraform
 # ============================================================
 .terraform/
-# .terraform.lock.hcl É COMMITADO (lockfile de versões de provider) — não ignorar
+# Commit .terraform.lock.hcl to pin provider versions.
 *.tfstate
 *.tfstate.*
 crash.log
@@ -58,7 +58,7 @@ override.tf.json
 *_override.tf
 
 # ============================================================
-#  Node / Playwright (ferramenta de clone)
+#  Node / Playwright intranet capture utility
 # ============================================================
 node_modules/
 npm-debug.log*
@@ -67,8 +67,14 @@ test-results/
 .playwright/
 clone-intranet/_*.mjs
 
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
 # ============================================================
-#  SO / editores
+#  Operating systems and editors
 # ============================================================
 .DS_Store
 Thumbs.db
@@ -79,7 +85,7 @@ desktop.ini
 *.log
 
 # ============================================================
-#  Artefatos de empacotamento/deploy (gerados) + temporários
+#  Generated packaging, deployment, and temporary artifacts
 # ============================================================
 **/publish/
 **/publish-web/
@@ -91,8 +97,8 @@ ssm-params.json
 control-deploy-*.txt
 infra/deploy/diag*.ps1
 
-# Docs internos — mantidos localmente, fora do repo (planejamento/apresentação/meta)
-docs/DECISOES.md
+# Internal planning and presentation documents kept outside the repository.
+docs/DECISIONS.md
 docs/DEMO.md
-docs/QA-BANCA.md
-docs/DESAFIOS-PRODUCAO.md
+docs/QA-JUDGES.md
+docs/PRODUCTION-CHALLENGES.md

@@ -73,7 +73,7 @@ var func = {
     },
     'configPerfil': function () {
         elements.trocarFoto.on('click', function () {
-            button.salvarFoto.text('Salvar');
+            button.salvarFoto.text('Save');
             button.salvarFoto.removeAttr('disabled');
             elements.buttonsFoto.hide();
             elements.msg.html('');
@@ -179,7 +179,7 @@ function usuarioController($scope, $http) {
 
         }, 8000);
 
-        button.salvarFoto.text('Salvar');
+        button.salvarFoto.text('Save');
         button.salvarFoto.removeAttr('disabled');
         elements.msg.html('');
 
@@ -198,7 +198,7 @@ function usuarioController($scope, $http) {
 
                     button.salvarFoto.on('click', function () {
 
-                        button.salvarFoto.text('Salvando...');
+                        button.salvarFoto.text('Saving...');
                         button.salvarFoto.attr('disabled', 'disabled');
                         elements.msg.html('');
 
@@ -265,7 +265,7 @@ function usuarioController($scope, $http) {
             }
             else {
                 $(document).find('input[name=ArquivoFoto]').val('');
-                elements.msg.html('<div class="alert alert-danger alert-dismissable"><i class="fa fa-ban"></i><button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>Imagem inválida.</div>');
+                elements.msg.html('<div class="alert alert-danger alert-dismissable"><i class="fa fa-ban"></i><button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>Invalid image.</div>');
             }
         }
     }

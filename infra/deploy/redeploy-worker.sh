@@ -1,7 +1,8 @@
 #!/bin/bash
-# Rebuild + republish + redeploy do worker no nó de controle, e mostra o worker.log.
+# Rebuild, publish, and redeploy the worker to the control node, then print worker.log.
 set -e
-cd /c/Users/antho/Desktop/Workstation/Claude/Local/hackathon-monitoria
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/../.."
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 BUCKET=monitoria-fiap-artifacts-42ca4320
 CONTROL=i-0c4b2f35218764d82
@@ -27,6 +28,6 @@ open('ssm-params.json','w').write(json.dumps({'commands':cmds}))
 "
 CID=$(aws ssm send-command $PROF --instance-ids $CONTROL --document-name "AWS-RunPowerShellScript" --comment "redeploy worker" --parameters file://ssm-params.json --query "Command.CommandId" --output text)
 rm -f ssm-params.json
-echo "== deploy cid: $CID (aguardando) =="
+echo "== deploy command: $CID (waiting) =="
 until [ "$(aws ssm get-command-invocation $PROF --command-id $CID --instance-id $CONTROL --query Status --output text 2>/dev/null)" != "InProgress" ]; do sleep 3; done
 aws ssm get-command-invocation $PROF --command-id $CID --instance-id $CONTROL --query "StandardOutputContent" --output text 2>/dev/null | tr -d '\r'

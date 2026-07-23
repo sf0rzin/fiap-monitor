@@ -1,13 +1,13 @@
 @model Monitoria.Web.Models.ChamadoDetalhe
-@{ ViewBag.Title = "Acompanhar " + Model.Chamado.Codigo; Layout = "~/Views/Shared/_LayoutAluno.cshtml"; }
+@{ ViewBag.Title = "Track " + Model.Chamado.Codigo; Layout = "~/Views/Shared/_LayoutAluno.cshtml"; }
 
-<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Seu chamado</h1>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Your support request</h1>
 
 <div class="bloco">
-    <h2>@Model.Chamado.Titulo <small class="mon-muted">&mdash; Sala @Model.Chamado.SalaNumero &middot; @Model.Chamado.Codigo</small></h2>
+    <h2>@Model.Chamado.Titulo <small class="mon-muted">&mdash; Room @Model.Chamado.SalaNumero &middot; @Model.Chamado.Codigo</small></h2>
     <p>
-        Status: <span class="mon-status mon-status-@Model.Chamado.Status">@Model.Chamado.Status.Replace("_", " ")</span>
-        @if (!string.IsNullOrEmpty(Model.Chamado.MonitorNome)) { <text>&middot; atendido por <b>@Model.Chamado.MonitorNome</b></text> }
+        Status: <span class="mon-status mon-status-@Model.Chamado.Status">@(Model.Chamado.Status == "aberto" ? "open" : Model.Chamado.Status == "em_atendimento" ? "in progress" : Model.Chamado.Status == "resolvido" ? "resolved" : Model.Chamado.Status)</span>
+        @if (!string.IsNullOrEmpty(Model.Chamado.MonitorNome)) { <text>&middot; handled by <b>@Model.Chamado.MonitorNome</b></text> }
     </p>
     @Html.Partial("_ChatBox", Model)
 </div>

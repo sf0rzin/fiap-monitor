@@ -1,7 +1,8 @@
 #!/bin/bash
-# Rebuild + empacota + redeploy do intranet (web IIS) via SSM. Mostra STEP0..STEP5.
+# Rebuild, package, and redeploy the IIS application through SSM.
 set -e
-cd /c/Users/antho/Desktop/Workstation/Claude/Local/hackathon-monitoria
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/../.."
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 BUCKET=monitoria-fiap-artifacts-42ca4320; PROF="--profile fiap-hackathon --region sa-east-1"; WEB=i-08ef41840ac44bd2e
 MSBUILD="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/MSBuild.exe"
@@ -9,7 +10,7 @@ W=app/src/Monitoria.Web
 
 echo "== build =="
 "$MSBUILD" $W/Monitoria.Web.csproj -t:Build -p:Configuration=Release -nologo -v:m 2>&1 | tail -3
-echo "SalaControl.dll no bin: $(test -f $W/bin/Monitoria.SalaControl.dll && echo OK || echo FALTA)"
+echo "SalaControl.dll in output: $(test -f $W/bin/Monitoria.SalaControl.dll && echo OK || echo MISSING)"
 
 echo "== stage + zip =="
 rm -rf $W/deploy-stage $W/monitoria-app.zip

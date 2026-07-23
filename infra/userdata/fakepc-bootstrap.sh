@@ -1,18 +1,18 @@
 #!/bin/bash
-# Boot do fake-PC (sala isolada): HTTP server (prova de isolamento) + agente de health em python
-# que posta saúde assinada (HMAC) pro back. Sem internet/dependências externas — só stdlib.
+# Bootstrap the isolated demo PC with an HTTP probe and an HMAC-signed Python health agent.
+# The implementation uses only the standard library and requires no internet access.
 exec > /var/log/fakepc.log 2>&1
 set -x
 
-# 1) HTTP server simulando o PC (a prova de isolamento: só o relay alcança)
-echo "PC da sala 201 (.101) - aln-201-01" > /root/index.html
+# 1) Start an HTTP probe reachable only by the relay.
+echo "Lab 201 PC (.101) - student-201-01" > /root/index.html
 cd /root && nohup python3 -m http.server 80 >/var/log/fakepc-http.log 2>&1 &
 
-# 2) agente de health (posta a cada 30s pro back; assina o corpo com HMAC-SHA256)
+# 2) Start a health agent that reports to the backend every 30 seconds.
 cat > /opt/healthcheck.py <<'PYEOF'
 import json, hmac, hashlib, urllib.request, time, random, uuid, datetime, os
 WEB = "${web_private_ip}"
-SECRET = b"fiap-hc-dev-secret-troque-em-prod"
+SECRET = b"fiap-hc-dev-secret-replace-in-production"
 BASE = [
     {"tipo": "ram",   "identificador": "RAM-8GB-SN-AAA111"},
     {"tipo": "ram",   "identificador": "RAM-8GB-SN-BBB222"},
@@ -20,9 +20,9 @@ BASE = [
     {"tipo": "gpu",   "identificador": "IGPU-INTEL-UHD"},
 ]
 def comps():
-    # se /tmp/furto.flag existir, "some" um pente de RAM -> dispara o alerta de furto
+    # Creating /tmp/theft.flag removes one RAM module and triggers the theft alert.
     c = list(BASE)
-    if os.path.exists("/tmp/furto.flag"):
+    if os.path.exists("/tmp/theft.flag"):
         c = [x for x in c if x["identificador"] != "RAM-8GB-SN-BBB222"]
     return c
 def post():

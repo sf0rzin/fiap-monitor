@@ -1,6 +1,6 @@
 param([Parameter(Mandatory = $true)][string]$ZipUrl)
-# Deploy do .NET worker no SERVIDOR DE CONTROLE (via SSM). Baixa o binário
-# self-contained, instala como tarefa agendada (SYSTEM, auto-restart) e sobe.
+# Deploy the self-contained .NET worker to the control server through SSM.
+# Install it as an automatically restarted scheduled task and start it.
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -14,11 +14,11 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 [Environment]::SetEnvironmentVariable("BASE_URL", "http://10.0.1.83", "Machine")
 [Environment]::SetEnvironmentVariable("AWS_REGION", "sa-east-1", "Machine")
-[Environment]::SetEnvironmentVariable("CMD_LOOP", "1", "Machine") # liga o loop de comandos (ligar/desligar)
+[Environment]::SetEnvironmentVariable("CMD_LOOP", "1", "Machine") # Enable the power-command loop.
 
-# Conta de serviço local dedicada — NUNCA SYSTEM: NTLM outbound como LocalSystem
-# falha (0x8009030d, "logon session does not exist"). Um usuário real cria sessão de
-# logon válida pro Negotiate. É também a prática correta em produção (least-privilege).
+# Use a dedicated local service account. Outbound NTLM fails as LocalSystem with
+# 0x8009030d because no logon session exists. A real user provides a valid Negotiate
+# session and supports a least-privilege production design.
 $svcUser = "monitoria"
 $chars = [char[]](( 48..57) + (65..90) + (97..122))
 $svcPw = (-join (1..20 | ForEach-Object { $chars | Get-Random })) + "Aa9#"

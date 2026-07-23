@@ -6,7 +6,7 @@ namespace Monitoria.Web.Controllers
 {
     public class SalasController : Controller
     {
-        // Lista as salas do andar do monitor logado (roteamento por andar).
+        // List rooms assigned to the signed-in monitor's floor.
         public ActionResult Index()
         {
             var salas = SalasRepo.SalasDoAndar(MonitorAtual.Andar);
@@ -15,14 +15,14 @@ namespace Monitoria.Web.Controllers
             return View(salas);
         }
 
-        // Dashboard de uma sala (máquinas + health). RBAC por andar.
+        // Room computer and health dashboard with floor-based access control.
         public ActionResult Detalhe(int id)
         {
             var d = SalasRepo.Detalhe(id);
             if (d == null) return HttpNotFound();
 
             if (!MonitorAtual.Coordenador && d.Sala.AndarNumero != MonitorAtual.Andar)
-                return new HttpStatusCodeResult(403, "Sala fora do seu andar");
+                return new HttpStatusCodeResult(403, "This room is outside your assigned floor");
 
             return View(d);
         }
@@ -31,24 +31,24 @@ namespace Monitoria.Web.Controllers
         public ActionResult Ligar(int id) { return Enfileirar(id, "wol", "Wake-on-LAN"); }
 
         [HttpPost]
-        public ActionResult Desligar(int id) { return Enfileirar(id, "shutdown", "Desligamento"); }
+        public ActionResult Desligar(int id) { return Enfileirar(id, "shutdown", "Shutdown"); }
 
-        // Controle por máquina (id = número da sala, pc = número da máquina na sala).
+        // Per-computer control: id is the room number and pc is the computer number.
         [HttpPost]
         public ActionResult LigarMaquina(int id, int pc) { return EnfileirarMaquina(id, pc, "wol", "Wake-on-LAN"); }
 
         [HttpPost]
-        public ActionResult DesligarMaquina(int id, int pc) { return EnfileirarMaquina(id, pc, "shutdown", "Desligamento"); }
+        public ActionResult DesligarMaquina(int id, int pc) { return EnfileirarMaquina(id, pc, "shutdown", "Shutdown"); }
 
         private ActionResult EnfileirarMaquina(int numeroSala, int pc, string tipo, string label)
         {
             var d = SalasRepo.Detalhe(numeroSala);
             if (d == null) return HttpNotFound();
             if (!MonitorAtual.Coordenador && d.Sala.AndarNumero != MonitorAtual.Andar)
-                return new HttpStatusCodeResult(403, "Sala fora do seu andar");
+                return new HttpStatusCodeResult(403, "This room is outside your assigned floor");
 
             ComandoRepo.EnfileirarParaMaquina(numeroSala, pc, tipo, MonitorAtual.Id);
-            TempData["flash"] = label + " enviado para o PC ." + pc + ".";
+            TempData["flash"] = label + " sent to computer ." + pc + ".";
             return RedirectToAction("Detalhe", new { id = numeroSala });
         }
 
@@ -57,10 +57,10 @@ namespace Monitoria.Web.Controllers
             var d = SalasRepo.Detalhe(numeroSala);
             if (d == null) return HttpNotFound();
             if (!MonitorAtual.Coordenador && d.Sala.AndarNumero != MonitorAtual.Andar)
-                return new HttpStatusCodeResult(403, "Sala fora do seu andar");
+                return new HttpStatusCodeResult(403, "This room is outside your assigned floor");
 
             ComandoRepo.EnfileirarParaSala(numeroSala, tipo, MonitorAtual.Id);
-            TempData["flash"] = label + " enviado para a sala " + numeroSala + ".";
+            TempData["flash"] = label + " sent to room " + numeroSala + ".";
             return RedirectToAction("Detalhe", new { id = numeroSala });
         }
     }

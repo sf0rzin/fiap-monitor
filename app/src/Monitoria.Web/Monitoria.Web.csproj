@@ -52,7 +52,7 @@
     <PackageReference Include="Microsoft.Owin.Host.SystemWeb" Version="4.2.2" />
   </ItemGroup>
   <ItemGroup>
-    <!-- SDK compartilhado com o worker (DTOs + HMAC). Mesma lib nos dois mundos. -->
+    <!-- Shared DTO and HMAC library used by both the web application and worker. -->
     <ProjectReference Include="..\Monitoria.SalaControl\Monitoria.SalaControl.csproj">
       <Name>Monitoria.SalaControl</Name>
     </ProjectReference>

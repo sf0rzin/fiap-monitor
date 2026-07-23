@@ -16,13 +16,13 @@ variable "projeto" {
 variable "vpc_cidr" {
   type        = string
   default     = "10.0.0.0/16"
-  description = "Bloco primário da VPC (infra: relay/back, web)."
+  description = "Primary VPC block for the relay, backend, and web host."
 }
 
 variable "salas_cidr" {
   type        = string
   default     = "10.3.0.0/16"
-  description = "Bloco secundário da VPC para as salas — espelha o endereçamento real 10.3.x da FIAP."
+  description = "Secondary VPC block for labs, mirroring FIAP's physical 10.3.x addressing scheme."
 }
 
 variable "public_subnet_cidr" {
@@ -33,17 +33,17 @@ variable "public_subnet_cidr" {
 variable "admin_cidr" {
   type        = string
   default     = "0.0.0.0/0"
-  description = "CIDR liberado para SSH/RDP no relay. Em uso real, troque pelo seu IP/32."
+  description = "CIDR allowed for SSH and RDP. Replace it with your public IP/32 outside the demo."
 }
 
 variable "alert_email" {
   type        = string
   default     = "axonogenesis@proton.me"
-  description = "E-mail para alertas de orçamento (AWS Budgets)."
+  description = "Email address for AWS Budgets alerts."
 }
 
 variable "salas" {
-  description = "Mapa de salas da demo: numero -> { andar, cidr, ip_professor, n_alunos }."
+  description = "Demo lab map: number -> { floor, CIDR, instructor IP, student count }."
   type = map(object({
     andar        = number
     cidr         = string

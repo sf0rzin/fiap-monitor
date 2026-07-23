@@ -9,7 +9,7 @@ namespace Monitoria.Web
     {
         public void Configuration(IAppBuilder app)
         {
-            app.MapSignalR(); // expõe /signalr (hubs do chat)
+            app.MapSignalR(); // Exposes /signalr for chat hubs.
         }
     }
 }

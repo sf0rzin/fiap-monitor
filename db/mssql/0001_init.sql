@@ -1,16 +1,16 @@
--- 0001_init.sql (SQL Server / T-SQL) — Schema do Painel da Monitoria (FIAP).
--- Porte do schema Postgres (db/migrations/0001_init.sql). Aplicado em base nova.
--- Tipos de rede como NVARCHAR; enums como CHECK; UUID via UNIQUEIDENTIFIER/NEWID().
+-- FIAP Monitor schema for SQL Server and T-SQL.
+-- Port of db/migrations/0001_init.sql for a fresh database.
+-- Network types use NVARCHAR, enums use CHECK constraints, and UUIDs use UNIQUEIDENTIFIER/NEWID().
 
--- Filtered indexes (WHERE) exigem estas opções de sessão ligadas.
+-- Filtered indexes require these session options.
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
--- ===================== Pessoas =====================
+-- ===================== People =====================
 CREATE TABLE usuario (
   id        UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
-  entra_oid NVARCHAR(128) NULL,   -- sem UNIQUE: SQL Server só permite 1 NULL em coluna UNIQUE
+  entra_oid NVARCHAR(128) NULL,   -- No UNIQUE constraint because SQL Server allows one NULL.
   email     NVARCHAR(256) NOT NULL UNIQUE,
   nome      NVARCHAR(256) NOT NULL,
   ra        NVARCHAR(64) NULL,
@@ -24,7 +24,7 @@ CREATE TABLE usuario_papel (
   CONSTRAINT pk_usuario_papel PRIMARY KEY (usuario_id, papel)
 );
 
--- ===================== Estrutura física =====================
+-- ===================== Physical structure =====================
 CREATE TABLE andar (
   id               SMALLINT NOT NULL PRIMARY KEY,
   numero           SMALLINT NOT NULL UNIQUE,
@@ -40,7 +40,7 @@ CREATE TABLE sala (
   ip_professor  NVARCHAR(45) NOT NULL
 );
 
--- ===================== M1 — Atendimento ao Aluno =====================
+-- ===================== M1 — Student support =====================
 CREATE TABLE categoria_problema (
   id                SMALLINT IDENTITY(1,1) PRIMARY KEY,
   nome              NVARCHAR(128) NOT NULL UNIQUE,
@@ -103,7 +103,7 @@ CREATE INDEX idx_mensagem_conversa ON mensagem_chat (conversa_id, enviada_em);
 CREATE UNIQUE INDEX idx_mensagem_dedupe ON mensagem_chat (conversa_id, client_msg_id)
   WHERE client_msg_id IS NOT NULL;
 
--- ===================== M2 — Salas e Equipamentos =====================
+-- ===================== M2 — Labs and equipment =====================
 CREATE TABLE servidor_relay (
   id          UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
   nome        NVARCHAR(128) NOT NULL,
@@ -111,7 +111,7 @@ CREATE TABLE servidor_relay (
   ultimo_ping DATETIME2(3) NULL
 );
 
--- sem ON DELETE CASCADE (SQL Server proíbe múltiplos caminhos de cascata p/ a mesma tabela)
+-- No ON DELETE CASCADE because SQL Server rejects multiple cascade paths to one table.
 CREATE TABLE relay_sala (
   relay_id UNIQUEIDENTIFIER NOT NULL REFERENCES servidor_relay(id),
   sala_id  INT NOT NULL REFERENCES sala(id),
@@ -193,11 +193,11 @@ CREATE TABLE comando_maquina (
 CREATE INDEX idx_comando_pendente ON comando_maquina (status, criado_em)
   WHERE status IN ('enfileirado','enviado');
 
--- ===================== Transversal =====================
+-- ===================== Shared infrastructure =====================
 CREATE TABLE allowlist_rede (
   id        SMALLINT IDENTITY(1,1) PRIMARY KEY,
   cidr      NVARCHAR(64) NOT NULL UNIQUE,
-  prefixo   NVARCHAR(32) NOT NULL,   -- prefixo p/ match de IP (substitui o operador >>= do Postgres)
+  prefixo   NVARCHAR(32) NOT NULL,   -- IP-matching prefix replacing PostgreSQL's >>= operator
   descricao NVARCHAR(256) NULL,
   ativo     BIT NOT NULL DEFAULT 1
 );

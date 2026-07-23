@@ -5,9 +5,9 @@ using Monitoria.SalaControl;
 namespace Monitoria.ControlWorker
 {
     /// <summary>
-    /// Ponte WinRM: invoca o powershell.exe NATIVO do nó de controle (cliente WinRM
-    /// embutido no Windows) para sondar saúde e desligar PCs. A senha viaja por env
-    /// (PCPW) herdada pelo processo filho — nunca em linha de comando.
+    /// WinRM bridge that invokes the control node's native powershell.exe client to
+    /// collect health and shut down computers. The child process inherits the password
+    /// through PCPW; the credential never appears on the command line.
     /// </summary>
     public sealed class WinRm
     {
@@ -27,7 +27,7 @@ namespace Monitoria.ControlWorker
 
             string json;
             try { json = await RodarSondaAsync("health-probe.ps1", pc.Ip); }
-            catch { return saude; } // inacessível => offline
+            catch { return saude; } // Unreachable computers are reported as offline.
 
             try
             {
@@ -72,7 +72,7 @@ namespace Monitoria.ControlWorker
             psi.ArgumentList.Add("-Ip");
             psi.ArgumentList.Add(ip);
 
-            using var p = Process.Start(psi) ?? throw new Exception("falhou ao iniciar powershell.exe");
+            using var p = Process.Start(psi) ?? throw new Exception("Could not start powershell.exe");
             var saidaTask = p.StandardOutput.ReadToEndAsync();
             var erroTask = p.StandardError.ReadToEndAsync();
             if (!p.WaitForExit(60000)) { try { p.Kill(true); } catch { } throw new Exception("timeout WinRM"); }
@@ -85,7 +85,7 @@ namespace Monitoria.ControlWorker
         private static Componente[] LerComponentes(JsonElement r)
         {
             if (!r.TryGetProperty("componentes", out var c)) return Array.Empty<Componente>();
-            // ConvertTo-Json colapsa lista de 1 item em objeto; normalizamos os dois casos.
+            // ConvertTo-Json may collapse a one-item list into an object; normalize both forms.
             if (c.ValueKind == JsonValueKind.Object)
                 return new[] { ParseComp(c) };
             if (c.ValueKind != JsonValueKind.Array) return Array.Empty<Componente>();

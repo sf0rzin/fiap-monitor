@@ -8,39 +8,39 @@ using Newtonsoft.Json.Linq;
 
 namespace Monitoria.Web.Controllers
 {
-    // Ingestão de health dos PCs (agente PowerShell no boot).
-    // Validação em camadas: HMAC (peso principal) -> IP de origem (complementar) -> persiste + diff de furto.
+    // Health-report ingestion with layered validation: HMAC, source IP, persistence,
+    // and inventory comparison.
     public class HealthController : Controller
     {
         [HttpPost]
         public ActionResult Report()
         {
-            // Lê o corpo BRUTO antes de qualquer parse (a assinatura é sobre esses bytes).
+            // Read the raw body before parsing because the signature covers these bytes.
             string raw;
             Request.InputStream.Position = 0;
             using (var sr = new StreamReader(Request.InputStream, Encoding.UTF8))
                 raw = sr.ReadToEnd();
 
-            // 1) HMAC-SHA256 sobre o corpo bruto.
+            // 1. Validate HMAC-SHA256 over the raw body.
             var secret = ConfigurationManager.AppSettings["FIAP_HC_SECRET"] ?? "";
             var assinatura = Request.Headers["X-FIAP-Signature"] ?? "";
-            // HMAC vindo do SDK compartilhado (Monitoria.SalaControl) — mesma rotina no worker.
+            // Use the same shared HMAC implementation as the worker.
             var esperado = "sha256=" + Hmac.Sha256Hex(secret, raw);
             if (!IguaisConstante(assinatura, esperado))
-                return Codigo(401, "assinatura invalida");
+                return Codigo(401, "invalid signature");
 
-            // 2) IP de origem no netblock FIAP (complementar; em dev local, aceita).
+            // 2. Validate source IP; local development requests are allowed.
             var ipOrigem = Request.UserHostAddress;
             if (!Request.IsLocal && !HealthRepo.IpPermitido(ipOrigem))
-                return Codigo(403, "ip fora do netblock");
+                return Codigo(403, "source IP is outside the allowed network");
 
-            // 3) Processa.
+            // 3. Parse and persist the report.
             JObject j;
             try { j = JObject.Parse(raw); }
-            catch { return Codigo(400, "json invalido"); }
+            catch { return Codigo(400, "invalid JSON"); }
 
             var r = HealthRepo.Registrar(j, ipOrigem);
-            if (r == null) return Codigo(404, "maquina desconhecida");
+            if (r == null) return Codigo(404, "unknown computer");
 
             return Json(new { ok = true, next_in_s = 300, alerta = r.Alerta });
         }

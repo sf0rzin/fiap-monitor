@@ -105,12 +105,12 @@ $.fn.extend({
     },
     mostrarSpinner: function (texto) {
         return this.each(function () {
-            this.innerHTML = "<div class='spinner'><div class='double-bounce1'></div><div class='double-bounce2'></div><small>" + (texto ? texto : "carregando") + "..</small></div>";
+            this.innerHTML = "<div class='spinner'><div class='double-bounce1'></div><div class='double-bounce2'></div><small>" + (texto ? texto : "loading") + "..</small></div>";
         });
     },
     mostrarErro: function (texto) {
         return this.each(function () {
-            this.innerHTML = "<p style='border: none; text-align: center; width: 100%; font-size: 16px; font-weight: bold; padding-top: 40px;padding-bottom: 40px;'>" + (texto ? texto : "Ops! Ocorreu um erro.") + "</p>";
+            this.innerHTML = "<p style='border: none; text-align: center; width: 100%; font-size: 16px; font-weight: bold; padding-top: 40px;padding-bottom: 40px;'>" + (texto ? texto : "Something went wrong.") + "</p>";
         });
     },
     carregarPartial: function (url, parametros, fnSucesso, fnErro, textoCarregando) {
@@ -161,7 +161,7 @@ $.fn.center = function () {
 
 
 $(function () {
-    // Menu de troca de unidade
+// Campus switch menu.
     $(document).on("click", ".lista-unidade", function () {
         var codigoUnidade = $(this).attr("data-unidade");
         $("#Codigo").val(codigoUnidade);
@@ -171,7 +171,7 @@ $(function () {
         return false;
     });
 
-    // Clica no link dentro do li quando o li é clicado no menu
+    // Follow the nested link when a menu item is clicked.
     $(document).on("click", ".modulo-menu", function (e) {
         if (!$(e.target).hasClass("add-favoritos") && !$(e.target).hasClass("fa-star") && !$(e.target).hasClass("fa-star-o")) {
             $(this).find("a").first().click();
@@ -209,7 +209,7 @@ $(function () {
         return false;
     });
 
-    // Abre a pesquisa quando a lupa do topo da página é clicada
+    // Open search when the top-bar search icon is clicked.
     $(document).on("focus", "#txt-pesquisa-header", function () {
         $("a[href='#menu-pesquisa']").click();
 
@@ -228,8 +228,7 @@ $(function () {
 
     $(".center").center();
 
-    // Centraliza verticalmente na página os itens com a classe "center" e ajusta tamanho dos 
-    // itens do menu para não quebrar quando a janela for redimensionada
+    // Vertically center marked elements and resize menu items with the window.
     $(window).resize(function () {
         $(".center").center();
 
@@ -416,18 +415,18 @@ $(function () {
             $.post("/Intranet/RemoverFavorito", { codigoModulo: codigoModulo }, function (data) {
                 if (data && data.valid) {
                     $this.removeAttr("disabled");
-                    $(".status-favoritos").text("Removido dos favoritos");
+                    $(".status-favoritos").text("Removed from favorites");
                     $(".status-favoritos").addClass("save").removeClass("remover");
                     atualizarFavoritos();
                 }
                 else {
-                    $(".status-favoritos").text("Ops! Ocorreu um erro");
+                    $(".status-favoritos").text("Something went wrong");
                     $(".status-favoritos").addClass("remover").removeClass("save");
                 }
 
                 exibirMensagemFavorito();
             }).fail(function () {
-                $(".status-favoritos").text("Ops! Ocorreu um erro");
+                $(".status-favoritos").text("Something went wrong");
                 $(".status-favoritos").addClass("remover").removeClass("save");
                 exibirMensagemFavorito();
             });
@@ -439,18 +438,18 @@ $(function () {
             $.post("/Intranet/AdicionarFavorito", { codigoModulo: codigoModulo }, function (data) {
                 if (data && data.valid) {
                     $this.removeAttr("disabled");
-                    $(".status-favoritos").text("Adicionado aos favoritos");
+                    $(".status-favoritos").text("Added to favorites");
                     $(".status-favoritos").addClass("save").removeClass("remover");
                     atualizarFavoritos();
                 }
                 else {
-                    $(".status-favoritos").text("Ops! Ocorreu um erro");
+                    $(".status-favoritos").text("Something went wrong");
                     $(".status-favoritos").addClass("remover").removeClass("save");
                 }
 
                 exibirMensagemFavorito();
             }).fail(function () {
-                $(".status-favoritos").text("Ops! Ocorreu um erro");
+                $(".status-favoritos").text("Something went wrong");
                 $(".status-favoritos").addClass("remover").removeClass("save");
                 exibirMensagemFavorito();
             });
@@ -458,7 +457,7 @@ $(function () {
     });
 
     //
-    // Menu Principal
+    // Main menu.
     //
     $("a[href='#menu-favoritos']").click(function () {
         atualizarQuantidadeFavoritos();
@@ -535,7 +534,7 @@ $(function () {
         $("#form-trocausuario").submit();
     });
 
-    //Troca de usuario administrador
+    // Administrator user switch.
     $("body").on("submit", "#form-trocausuario", function (e) {
         $("#erro-trocarusuario").hide();
         $("#erro-trocarusuario").parent().removeClass("has-error");
@@ -599,12 +598,12 @@ $(function () {
 });
 
 function atualizarFavoritos() {
-    // Identifica qual menu está visível
+    // Identify the visible menu.
     var menuVisivel = $(".itens-menu.visivel").first();
     var htmlMenuPrincipal = menuVisivel.clone();
 
     if (menuVisivel.attr("id") === "itens-menu-principal") {
-        // ===== TRATAMENTO PARA O MENU DESKTOP =====
+        // ===== DESKTOP MENU HANDLING =====
         htmlMenuPrincipal.find(".titulo-submenu").remove();
         htmlMenuPrincipal.find(".fa-star-o").closest("li").remove();
 
@@ -621,7 +620,7 @@ function atualizarFavoritos() {
         });
 
     } else if (menuVisivel.attr("id") === "itens-menu-principal-lista") {
-        // ===== TRATAMENTO PARA O MENU LISTA =====
+        // ===== LIST MENU HANDLING =====
         htmlMenuPrincipal.find(".fa-star-o").closest("li").remove();
         htmlMenuPrincipal.find("li.submenu").remove();
 
@@ -632,7 +631,7 @@ function atualizarFavoritos() {
         });
     }
 
-    // Remove estado ativo
+    // Remove the active state.
     htmlMenuPrincipal.find(".f-active").removeClass("f-active");
 
     // Atualiza favoritos
@@ -654,7 +653,7 @@ function atualizarQuantidadeFavoritos() {
     }
 }
 
-// Some com os alerts após 5000ms
+// Hide alerts after five seconds.
 function esconderAlerts() {
     setTimeout(function () {
         $('.alert').fadeOut('slow');
@@ -678,7 +677,7 @@ function MensagemErroPersonalizada(mensagemPadrao, mensagemConsole) {
 };
 
 function MensagemErro(mensagemConsole) {
-    mostrarMensagem("Ops! Ocorreu um erro.", mensagemConsole, "ban", "danger");
+    mostrarMensagem("Something went wrong.", mensagemConsole, "ban", "danger");
 };
 
 function MensagemSucesso(mensagemPadrao, mensagemConsole) {
@@ -701,7 +700,7 @@ function removerErrosForm(form) {
     // Remove validation summary
     form.find("[data-valmsg-summary=true]").removeClass("validation-summary-errors").addClass("validation-summary-valid").find("ul").empty();
 
-    // Remove erros no form
+    // Remove form errors.
     form.find('.field-validation-error').removeClass('field-validation-error').addClass('field-validation-valid');
     form.find('.input-validation-error').removeClass('input-validation-error').addClass('valid');
 }

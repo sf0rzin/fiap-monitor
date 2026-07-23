@@ -1,16 +1,16 @@
 <#
-  healthcheck.ps1 — Agente de health (zero-install; entregue por GPO/Scheduled Task).
-  Em PRODUÇÃO a identidade e o inventário vêm de Get-CimInstance (Win32_Processor,
+  healthcheck.ps1 — Zero-install health agent delivered through GPO or Scheduled Task.
+  In production, identity and inventory come from Get-CimInstance (Win32_Processor,
   Win32_PhysicalMemory, Win32_DiskDrive, Win32_VideoController, Win32_BIOS...).
-  Em DEMO (fake-PC), lemos um fixture JSON com a identidade da máquina + inventário,
-  permitindo "remover" um componente e disparar o alerta de furto de forma determinística.
+  In the demo, a JSON fixture provides the machine identity and inventory, allowing
+  a component to be removed deterministically to trigger the theft alert.
 
-  Assina o corpo com HMAC-SHA256 (peso principal) e faz POST para o endpoint do intranet.
+  The script signs the body with HMAC-SHA256 and posts it to the intranet endpoint.
 #>
 [CmdletBinding()]
 param(
   [string]$ApiUrl = "http://localhost:8080/Health/Report",
-  [string]$Secret = "fiap-hc-dev-secret-troque-em-prod",
+  [string]$Secret = "fiap-hc-dev-secret-replace-in-production",
   [Parameter(Mandatory = $true)][string]$Fixture
 )
 
@@ -47,5 +47,5 @@ try {
 } catch {
   $r = $_.Exception.Response
   if ($r) { "[$($fx.hostname)] HTTP $([int]$r.StatusCode): $((New-Object IO.StreamReader($r.GetResponseStream())).ReadToEnd())" }
-  else { "[$($fx.hostname)] ERRO: $($_.Exception.Message)" }
+  else { "[$($fx.hostname)] ERROR: $($_.Exception.Message)" }
 }

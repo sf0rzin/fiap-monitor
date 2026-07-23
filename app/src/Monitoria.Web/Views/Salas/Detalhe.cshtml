@@ -1,33 +1,33 @@
 @model Monitoria.Web.Models.SalaDetalhe
-@{ ViewBag.Title = "Sala " + Model.Sala.Numero; }
+@{ ViewBag.Title = "Room " + Model.Sala.Numero; }
 
 @if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
-<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-hdd"></span> Salas e Equipamentos</h1>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-hdd"></span> Labs and equipment</h1>
 
 <div class="bloco">
-    <h2>Sala @Model.Sala.Numero <small class="mon-muted">&mdash; Andar @Model.Sala.AndarNumero &middot; @Model.Sala.NetblockCidr &middot; professor @Model.Sala.IpProfessor</small></h2>
-    <p><a href="@Url.Action("Index", "Salas")" class="mon-back">&laquo; Salas</a></p>
+    <h2>Room @Model.Sala.Numero <small class="mon-muted">&mdash; Floor @Model.Sala.AndarNumero &middot; @Model.Sala.NetblockCidr &middot; teacher @Model.Sala.IpProfessor</small></h2>
+    <p><a href="@Url.Action("Index", "Salas")" class="mon-back">&laquo; Rooms</a></p>
 
     <div class="mon-actions">
         @using (Html.BeginForm("Ligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
-        { <button class="btn btn-padrao" type="submit">Ligar todos (WoL)</button> }
+        { <button class="btn btn-padrao" type="submit">Power on all (WoL)</button> }
         @using (Html.BeginForm("Desligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
-        { <button class="btn btn-default" type="submit">Desligar todos</button> }
+        { <button class="btn btn-default" type="submit">Shut down all</button> }
     </div>
-    <p class="mon-small mon-muted" style="margin-bottom:6px">Clique em um PC para ver mais detalhes.</p>
+    <p class="mon-small mon-muted" style="margin-bottom:6px">Select a computer to view details.</p>
 
     <div class="table-responsive">
     <table class="table table-striped">
         <thead>
-            <tr><th>PC</th><th>IP</th><th>Status</th><th>CPU</th><th>RAM</th><th>Disco livre</th><th>Temp</th><th>Últ. check</th><th>Alerta</th><th>Ações</th></tr>
+            <tr><th>Computer</th><th>IP</th><th>Status</th><th>CPU</th><th>RAM</th><th>Free disk</th><th>Temp</th><th>Last check</th><th>Alert</th><th>Actions</th></tr>
         </thead>
         <tbody>
         @foreach (var m in Model.Maquinas)
         {
             <tr class="mon-pc-row @(m.Online ? "" : "mon-off")@(m.Alerta != null ? " mon-row-alert" : "")" data-det="@m.NumeroNaSala">
                 <td>
-                    @if (m.Papel == "professor") { <span class="glyphicon glyphicon-star mon-prof" title="Professor"></span> }
+                    @if (m.Papel == "professor") { <span class="glyphicon glyphicon-star mon-prof" title="Teacher"></span> }
                     <span class="glyphicon glyphicon-chevron-right mon-pc-caret"></span>
                     <b>.@m.NumeroNaSala</b> <span class="mon-host">@m.Hostname</span>
                 </td>
@@ -43,12 +43,12 @@
                     @if (m.Online)
                     {
                         using (Html.BeginForm("DesligarMaquina", "Salas", new { id = Model.Sala.Numero, pc = m.NumeroNaSala }, FormMethod.Post, new { @class = "mon-inline" }))
-                        { <button class="btn btn-default btn-xs" type="submit">Desligar</button> }
+                        { <button class="btn btn-default btn-xs" type="submit">Shut down</button> }
                     }
                     else
                     {
                         using (Html.BeginForm("LigarMaquina", "Salas", new { id = Model.Sala.Numero, pc = m.NumeroNaSala }, FormMethod.Post, new { @class = "mon-inline" }))
-                        { <button class="btn btn-padrao btn-xs" type="submit">Ligar</button> }
+                        { <button class="btn btn-padrao btn-xs" type="submit">Power on</button> }
                     }
                 </td>
             </tr>
@@ -57,11 +57,11 @@
                     <div class="mon-pc-det-grid">
                         <div><span class="mon-det-k">Hostname</span> @(string.IsNullOrEmpty(m.Hostname) ? "—" : m.Hostname)</div>
                         <div><span class="mon-det-k">MAC</span> @(string.IsNullOrEmpty(m.Mac) ? "—" : m.Mac)</div>
-                        <div><span class="mon-det-k">Papel</span> @m.Papel</div>
-                        <div><span class="mon-det-k">Patrimônio</span> @(string.IsNullOrEmpty(m.Patrimonio) ? "—" : m.Patrimonio)</div>
-                        <div><span class="mon-det-k">Usuário logado</span> @(string.IsNullOrEmpty(m.UsuarioLogado) ? "—" : m.UsuarioLogado)</div>
+                        <div><span class="mon-det-k">Role</span> @(m.Papel == "professor" ? "teacher" : m.Papel == "aluno" ? "student" : m.Papel)</div>
+                        <div><span class="mon-det-k">Asset tag</span> @(string.IsNullOrEmpty(m.Patrimonio) ? "—" : m.Patrimonio)</div>
+                        <div><span class="mon-det-k">Signed-in user</span> @(string.IsNullOrEmpty(m.UsuarioLogado) ? "—" : m.UsuarioLogado)</div>
                         <div><span class="mon-det-k">Uptime</span> @(m.UptimeSeg.HasValue ? (m.UptimeSeg.Value / 3600) + "h " + (m.UptimeSeg.Value % 3600 / 60) + "m" : "—")</div>
-                        <div><span class="mon-det-k">Inventário</span> @(m.ComponentesOk == true ? "completo" : (m.ComponentesOk == false ? "alerta de furto" : "—"))</div>
+                        <div><span class="mon-det-k">Inventory</span> @(m.ComponentesOk == true ? "complete" : (m.ComponentesOk == false ? "theft alert" : "—"))</div>
                     </div>
                 </td>
             </tr>
@@ -69,7 +69,7 @@
         </tbody>
     </table>
     </div>
-    <p class="mon-fluxo">As ações passam por monitor &rarr; back do intranet &rarr; servidor &rarr; sala (pull-only, auditado).</p>
+    <p class="mon-fluxo">Actions follow an audited, pull-only path: monitor &rarr; intranet back end &rarr; control server &rarr; room.</p>
 </div>
 
 @section scripts {

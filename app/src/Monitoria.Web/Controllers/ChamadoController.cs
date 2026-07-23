@@ -4,10 +4,10 @@ using Monitoria.Web.Hubs;
 
 namespace Monitoria.Web.Controllers
 {
-    // Lado do ALUNO/PROFESSOR (sem login): abre o chamado pelo QR e acompanha pelo chat.
+    // Public student and teacher flow: open a request through QR and follow it in chat.
     public class ChamadoController : Controller
     {
-        // GET /Chamado/Novo?sala=201  (deep-link do QR na mesa do professor)
+        // GET /Chamado/Novo?sala=201 is the teacher-desk QR deep link.
         public ActionResult Novo(int? sala)
         {
             ViewBag.Categorias = ChamadoRepo.Categorias();
@@ -15,7 +15,7 @@ namespace Monitoria.Web.Controllers
             return View();
         }
 
-        // Mockup do QR na mesa do professor / tela de login: leva ao formulário de chamado.
+        // Teacher-desk QR mockup that links to the support form.
         public ActionResult Mesa(int? sala)
         {
             ViewBag.Sala = sala ?? 201;
@@ -29,14 +29,14 @@ namespace Monitoria.Web.Controllers
             {
                 ViewBag.Categorias = ChamadoRepo.Categorias();
                 ViewBag.Sala = sala;
-                ViewBag.Erro = "Preencha seu nome e o problema.";
+                ViewBag.Erro = "Enter your name and a short issue summary.";
                 return View("Novo");
             }
             var r = ChamadoRepo.Criar(nome.Trim(), sala, categoria, titulo.Trim(), descricao);
             return RedirectToAction("Acompanhar", new { codigo = r.Codigo });
         }
 
-        // GET /Chamado/Acompanhar?codigo=CHM-...  (chat do aluno)
+        // GET /Chamado/Acompanhar?codigo=CHM-... opens the student's chat.
         public ActionResult Acompanhar(string codigo)
         {
             var d = ChamadoRepo.PorCodigo(codigo);
@@ -52,7 +52,7 @@ namespace Monitoria.Web.Controllers
         public ActionResult Enviar(long id, string corpo, string nome)
         {
             if (string.IsNullOrWhiteSpace(corpo)) return new HttpStatusCodeResult(400);
-            var autor = string.IsNullOrWhiteSpace(nome) ? "Aluno" : nome.Trim();
+            var autor = string.IsNullOrWhiteSpace(nome) ? "Student" : nome.Trim();
             var m = ChamadoRepo.AddMensagem(id, null, autor, "aluno", corpo.Trim());
             ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
             return Json(new { ok = true });

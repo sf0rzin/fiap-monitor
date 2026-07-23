@@ -1,19 +1,19 @@
 <powershell>
 # ============================================================================
-# Boot do SERVIDOR DE CONTROLE (Windows) — o ÚNICO nó que alcança a sala.
-# Roda o .NET worker (deploy via SSM depois). Fala WinRM/CIM NATIVO com os PCs
-# e usa a API de energia da AWS pra "ligar" (simula o WoL fielmente).
-# Sem inbound da internet — só RDP admin.
+# Bootstrap the Windows control server, the only node that can reach the lab.
+# The .NET worker is deployed later through SSM. It uses native WinRM/CIM for PC
+# management and the AWS power API to faithfully model wake-on-LAN behavior.
+# No public inbound traffic is allowed except administrator RDP.
 # ============================================================================
 Start-Transcript -Path C:\control-bootstrap.log -Append
 
-# WinRM client ligado p/ podermos setar TrustedHosts (workgroup NTLM).
+# Enable the WinRM client so TrustedHosts can be configured for workgroup NTLM.
 Enable-PSRemoting -Force -SkipNetworkProfileCheck
 
-# Os PCs da sala são workgroup -> precisam estar em TrustedHosts p/ NTLM/Negotiate.
+# Workgroup PCs must be listed in TrustedHosts for NTLM/Negotiate.
 Set-Item WSMan:\localhost\Client\TrustedHosts -Value "10.3.22.100,10.3.22.101,10.3.22.102" -Force
 
-# Pasta do worker (o binário self-contained .NET 8 chega via SSM/S3).
+# Create the directory for the self-contained .NET 8 worker delivered through SSM/S3.
 New-Item -ItemType Directory -Force -Path C:\monitoria-control | Out-Null
 
 "ready" | Set-Content -Path C:\control-bootstrap-done.txt

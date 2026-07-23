@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """
-healthcheck.py — Agente de health para PC Linux (contraparte do healthcheck.ps1).
+Health agent for the isolated Linux demo PC.
 
-Usado no fake-PC da sala isolada na AWS: posta saúde a cada 30s pro back, assinando
-o corpo com HMAC-SHA256 (peso principal da validação). Só stdlib — roda sem internet.
+It reports health every 30 seconds and signs each request body with HMAC-SHA256.
+The script uses only the standard library, so it works without internet access.
+Production inventory would come from the operating system. In this demo, creating
+/tmp/theft.flag removes one RAM module from the fixed inventory and triggers an alert.
 
-Em produção a identidade/inventário viriam do SO (lscpu, free, lsblk, dmidecode...).
-Aqui o inventário é fixo (fake-PC); se /tmp/furto.flag existir, "some" um pente de RAM
-e o back dispara o alerta de furto (gatilho determinístico para a demo).
-
-Env: WEB_IP (host do back, ex. 10.0.1.x), FIAP_HC_SECRET (segredo do HMAC).
+Environment: WEB_IP and FIAP_HC_SECRET.
 """
 import json, hmac, hashlib, urllib.request, time, random, uuid, datetime, os
 
 WEB = os.environ.get("WEB_IP", "localhost")
-SECRET = os.environ.get("FIAP_HC_SECRET", "fiap-hc-dev-secret-troque-em-prod").encode("utf-8")
+SECRET = os.environ.get("FIAP_HC_SECRET", "fiap-hc-dev-secret-replace-in-production").encode("utf-8")
 INTERVALO_S = int(os.environ.get("INTERVALO_S", "30"))
 
 BASE = [
@@ -27,7 +25,7 @@ BASE = [
 
 def componentes():
     c = list(BASE)
-    if os.path.exists("/tmp/furto.flag"):
+    if os.path.exists("/tmp/theft.flag"):
         c = [x for x in c if x["identificador"] != "RAM-8GB-SN-BBB222"]
     return c
 

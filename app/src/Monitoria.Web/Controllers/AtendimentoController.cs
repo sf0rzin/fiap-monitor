@@ -9,12 +9,12 @@ using Monitoria.Web.Models;
 
 namespace Monitoria.Web.Controllers
 {
-    // Lado do MONITOR: fila por andar, assumir, chat, resolver, encaminhar.
+    // Monitor flow: floor queue, ownership, chat, resolution, and escalation.
     public class AtendimentoController : Controller
     {
         public ActionResult Index(int? andar)
         {
-            // Andar 2 é o real (rodando na AWS); os outros são mock pra mostrar volume.
+            // Floor 2 is live in AWS; the other floors provide read-only demo volume.
             var fila = new List<ChamadoItem>();
             fila.AddRange(ChamadoRepo.FilaPorAndar(MonitorAtual.Andar, true));
             fila.AddRange(MockOutrosAndares());
@@ -28,18 +28,18 @@ namespace Monitoria.Web.Controllers
             return View(fila);
         }
 
-        // Chamados mockados de outros andares (Id = 0 => somente leitura na fila).
+        // Requests from other floors use Id 0 and remain read-only in the queue.
         private static List<ChamadoItem> MockOutrosAndares()
         {
             var t = DateTime.Now;
             return new List<ChamadoItem>
             {
-                new ChamadoItem { Id = 0, Codigo = "CHM-301", SolicitanteNome = "Bruno Alves",  SalaNumero = 301, AndarNumero = 3, Titulo = "Sem acesso à internet", Categoria = "Sem acesso à internet", Prioridade = "media", Status = "aberto",          AbertoEm = t.AddMinutes(-4) },
-                new ChamadoItem { Id = 0, Codigo = "CHM-302", SolicitanteNome = "Carla Dias",   SalaNumero = 305, AndarNumero = 3, Titulo = "Projetor não liga",      Categoria = "Projetor / TV",         Prioridade = "media", Status = "em_atendimento", MonitorNome = "Monitor do 3º Andar", AbertoEm = t.AddMinutes(-12) },
-                new ChamadoItem { Id = 0, Codigo = "CHM-401", SolicitanteNome = "Prof. Lima",   SalaNumero = 402, AndarNumero = 4, Titulo = "Conta bloqueada",        Categoria = "Conta bloqueada",       Prioridade = "alta",  Status = "aberto",          AbertoEm = t.AddMinutes(-2) },
-                new ChamadoItem { Id = 0, Codigo = "CHM-402", SolicitanteNome = "Diego Souza",  SalaNumero = 410, AndarNumero = 4, Titulo = "Ar-condicionado",        Categoria = "Ar-condicionado",       Prioridade = "baixa", Status = "aberto",          AbertoEm = t.AddMinutes(-20) },
-                new ChamadoItem { Id = 0, Codigo = "CHM-101", SolicitanteNome = "Ana Paula",    SalaNumero = 105, AndarNumero = 1, Titulo = "Esqueci a senha",        Categoria = "Esqueci a senha",       Prioridade = "alta",  Status = "aberto",          AbertoEm = t.AddMinutes(-7) },
-                new ChamadoItem { Id = 0, Codigo = "CHM-501", SolicitanteNome = "Prof. Rocha",  SalaNumero = 503, AndarNumero = 5, Titulo = "Mouse sem funcionar",    Categoria = "Periférico (mouse/teclado)", Prioridade = "baixa", Status = "resolvido", MonitorNome = "Monitor do 5º Andar", AbertoEm = t.AddMinutes(-35) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-301", SolicitanteNome = "Bruno Alves", SalaNumero = 301, AndarNumero = 3, Titulo = "No internet access", Categoria = "No internet access", Prioridade = "media", Status = "aberto", AbertoEm = t.AddMinutes(-4) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-302", SolicitanteNome = "Carla Dias", SalaNumero = 305, AndarNumero = 3, Titulo = "Projector will not turn on", Categoria = "Projector / TV", Prioridade = "media", Status = "em_atendimento", MonitorNome = "Floor 3 monitor", AbertoEm = t.AddMinutes(-12) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-401", SolicitanteNome = "Prof. Lima", SalaNumero = 402, AndarNumero = 4, Titulo = "Account locked", Categoria = "Account locked", Prioridade = "alta", Status = "aberto", AbertoEm = t.AddMinutes(-2) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-402", SolicitanteNome = "Diego Souza", SalaNumero = 410, AndarNumero = 4, Titulo = "Air conditioning", Categoria = "Air conditioning", Prioridade = "baixa", Status = "aberto", AbertoEm = t.AddMinutes(-20) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-101", SolicitanteNome = "Ana Paula", SalaNumero = 105, AndarNumero = 1, Titulo = "Forgotten password", Categoria = "Forgotten password", Prioridade = "alta", Status = "aberto", AbertoEm = t.AddMinutes(-7) },
+                new ChamadoItem { Id = 0, Codigo = "CHM-501", SolicitanteNome = "Prof. Rocha", SalaNumero = 503, AndarNumero = 5, Titulo = "Mouse not working", Categoria = "Peripheral device", Prioridade = "baixa", Status = "resolvido", MonitorNome = "Floor 5 monitor", AbertoEm = t.AddMinutes(-35) },
             };
         }
 
@@ -48,14 +48,14 @@ namespace Monitoria.Web.Controllers
         {
             if (ChamadoRepo.Assumir(id, MonitorAtual.Id, MonitorAtual.Nome))
             {
-                // o aluno vê na hora quem assumiu (mensagem de sistema via SignalR)
-                var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema",
-                    MonitorAtual.Nome + " assumiu seu atendimento e já vai te ajudar.");
+                // Notify the student immediately through a SignalR system message.
+                var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "System", "sistema",
+                    MonitorAtual.Nome + " took ownership of your request and will help you shortly.");
                 ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
             }
             else
             {
-                TempData["flash"] = "Esse chamado já foi assumido por outro monitor.";
+                TempData["flash"] = "Another monitor already took this request.";
             }
             return RedirectToAction("Chat", new { id });
         }
@@ -84,11 +84,11 @@ namespace Monitoria.Web.Controllers
         public ActionResult Resolver(long id)
         {
             ChamadoRepo.Resolver(id, MonitorAtual.Id);
-            // fecha o chat do aluno/professor em tempo real (mensagem + evento de encerramento)
-            var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema", "Atendimento encerrado pelo monitor. Obrigado!");
+            // Close the public chat through a system message and real-time event.
+            var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "System", "sistema", "The monitor closed this support session. Thank you!");
             ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
             ChatHub.Encerrar(id);
-            TempData["flash"] = "Chamado resolvido.";
+            TempData["flash"] = "Request resolved.";
             return RedirectToAction("Index");
         }
 
@@ -96,12 +96,12 @@ namespace Monitoria.Web.Controllers
         public ActionResult Encaminhar(long id)
         {
             ChamadoRepo.Encaminhar(id, MonitorAtual.Id);
-            TempData["flash"] = "Chamado encaminhado ao Suporte.";
+            TempData["flash"] = "Request escalated to IT support.";
             return RedirectToAction("Index", "Suporte");
         }
 
-        // Ações de "resolver remoto" — integram M1 (chat) com M2 (sala). Registram uma
-        // mensagem de SISTEMA no chat (propagada via SignalR) para os dois lados verem.
+        // Remote actions connect the support flow to room control and write a SignalR
+        // system message so both participants see the result.
         [HttpPost]
         public ActionResult Acao(long id, string tipo, string rm, int? pc)
         {
@@ -113,25 +113,25 @@ namespace Monitoria.Web.Controllers
             switch (tipo)
             {
                 case "wol":
-                    int maq = pc ?? 100; // ex.: PC do professor = 100
+                    int maq = pc ?? 100; // The teacher computer uses number 100.
                     ComandoRepo.EnfileirarParaMaquina(d.Chamado.SalaNumero, maq, "wol", MonitorAtual.Id);
-                    texto = "Comando de ligar (WoL) enviado para o PC ." + maq + " da sala " + d.Chamado.SalaNumero + ".";
+                    texto = "Wake-on-LAN command sent to computer ." + maq + " in room " + d.Chamado.SalaNumero + ".";
                     break;
                 case "desbloquear":
-                    texto = "Conta desbloqueada" + alvoRm + ".";
+                    texto = "Account unlocked" + alvoRm + ".";
                     break;
                 case "resetar":
                     senha = GerarSenhaTemp();
-                    texto = "Senha resetada" + alvoRm + ".";
+                    texto = "Password reset" + alvoRm + ".";
                     break;
                 default:
                     return new HttpStatusCodeResult(400);
             }
 
-            var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "Sistema", "sistema", texto);
+            var m = ChamadoRepo.AddMensagem(id, MonitorAtual.Id, "System", "sistema", texto);
             ChatHub.Propagar(id, new { autorNome = m.AutorNome, autorPapel = m.AutorPapel, corpo = m.Corpo, enviadaEm = m.EnviadaEm.ToString("HH:mm") });
 
-            // wol vem de form (recarrega); resetar/desbloquear vêm por AJAX (mostram a senha no dialog).
+            // The WoL form reloads the page; account actions use AJAX to show results inline.
             if (tipo == "wol") return RedirectToAction("Chat", new { id });
             return Json(new { ok = true, senha });
         }
@@ -145,13 +145,13 @@ namespace Monitoria.Web.Controllers
             return sb.ToString();
         }
 
-        // Consulta de aluno por RM — mock determinístico (não há AD/diretório real na demo).
+        // Deterministic student lookup because the demo has no real directory service.
         [HttpPost]
         public ActionResult Consultar(string rm)
         {
             rm = (rm ?? "").Trim();
-            if (rm.Length == 0) return Json(new { ok = false, erro = "Informe o RM." });
-            return Json(new { ok = true, rm, nome = "Aluno RM" + rm, status = "conta ativa", ultimoAcesso = "hoje, 08:42" });
+            if (rm.Length == 0) return Json(new { ok = false, erro = "Enter the student ID." });
+            return Json(new { ok = true, rm, nome = "Student " + rm, status = "active account", ultimoAcesso = "today, 08:42" });
         }
     }
 }

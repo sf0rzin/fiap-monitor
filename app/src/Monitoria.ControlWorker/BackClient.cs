@@ -7,12 +7,10 @@ using Monitoria.SalaControl;
 namespace Monitoria.ControlWorker
 {
     /// <summary>
-    /// Cliente do back (intranet) — vive no worker porque só o servidor de controle
-    /// CHAMA o back (o intranet é o servidor, não fala consigo mesmo).
-    ///   - POST /Health/Report (assinado HMAC) — reporta saúde em nome do PC;
-    ///   - GET  /Relay/Fila  — puxa comandos pendentes (pull-only, escopado por relay);
-    ///   - POST /Relay/Ack   — confirma execução.
-    /// snake_case via naming policy -> nomes JSON batem com o HealthController.
+    /// Back-end client owned by the control worker. Only the control server calls the
+    /// intranet: POST /Health/Report submits signed health, GET /Relay/Fila pulls scoped
+    /// commands, and POST /Relay/Ack confirms execution. The naming policy matches the
+    /// snake_case JSON contract expected by HealthController.
     /// </summary>
     public sealed class BackClient
     {
@@ -38,7 +36,7 @@ namespace Monitoria.ControlWorker
             _relayId = relayId;
         }
 
-        /// <summary>Reporta a saúde de um PC. A assinatura cobre EXATAMENTE os bytes enviados.</summary>
+        /// <summary>Reports computer health. The signature covers the exact bytes sent.</summary>
         public async Task<string> ReportarSaudeAsync(SaudePc saude)
         {
             var body = JsonSerializer.Serialize(saude, J);
@@ -55,7 +53,7 @@ namespace Monitoria.ControlWorker
             return (int)resp.StatusCode + " " + txt;
         }
 
-        /// <summary>Puxa a fila de comandos. Escopada por relay (X-Relay-Id).</summary>
+        /// <summary>Pulls commands scoped by the X-Relay-Id header.</summary>
         public async Task<List<ComandoRelay>> PuxarFilaAsync()
         {
             var req = new HttpRequestMessage(HttpMethod.Get, _baseUrl + "/Relay/Fila");
@@ -75,7 +73,7 @@ namespace Monitoria.ControlWorker
             return JsonSerializer.Deserialize<List<ComandoRelay>>(txt, J) ?? new List<ComandoRelay>();
         }
 
-        /// <summary>Confirma a execução de um comando.</summary>
+        /// <summary>Acknowledges command execution.</summary>
         public async Task AckAsync(long id, string status, object resultado)
         {
             var payload = JsonSerializer.Serialize(new { id, status, resultado }, J);

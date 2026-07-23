@@ -2,9 +2,8 @@ param(
   [Parameter(Mandatory = $true)][string]$Ip,
   [string]$User = "Administrator"
 )
-# Sonda de SAÚDE agentless: o servidor de controle entra por WinRM nativo no PC,
-# coleta CPU/RAM/disco/uptime/usuário + o "inventário" físico (p/ detecção de furto)
-# e devolve JSON. NADA é instalado no PC — Invoke-Command roda e sai.
+# Agentless health probe. The control server uses native WinRM to collect CPU, memory,
+# disk, uptime, user, and physical inventory data. Nothing is installed on the computer.
 $ErrorActionPreference = "Stop"
 try {
   $pw   = ConvertTo-SecureString $env:PCPW -AsPlainText -Force
@@ -17,8 +16,8 @@ try {
     $cs   = Get-CimInstance Win32_ComputerSystem
 
     $inv = @()
-    if (Test-Path C:\inventario-fiap.txt) {
-      foreach ($l in Get-Content C:\inventario-fiap.txt) {
+    if (Test-Path C:\fiap-inventory.txt) {
+      foreach ($l in Get-Content C:\fiap-inventory.txt) {
         if ($l -match '\|') {
           $p = $l -split '\|', 2
           $inv += [pscustomobject]@{ tipo = $p[0]; identificador = $p[1] }
@@ -47,6 +46,6 @@ try {
   } | ConvertTo-Json -Compress -Depth 5
 }
 catch {
-  # PC inacessível (desligado) ou auth falhou — reporta offline + motivo (p/ diagnóstico).
+  # Report an unreachable or unauthenticated computer as offline with a diagnostic reason.
   [pscustomobject]@{ online = $false; erro = $_.Exception.Message } | ConvertTo-Json -Compress
 }

@@ -1,15 +1,15 @@
--- 0001_init.sql — Schema do Painel da Monitoria (FIAP). Postgres 14+.
--- Ver docs/ARQUITETURA.md §3. Tipos de rede nativos (CIDR/INET/MACADDR) sustentam a validação.
+-- FIAP Monitor schema for PostgreSQL 14+.
+-- See docs/ARCHITECTURE.md. Native CIDR, INET, and MACADDR types support network validation.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- gen_random_uuid()
 CREATE EXTENSION IF NOT EXISTS citext;    -- e-mail case-insensitive
 
--- ===================== ENUMs =====================
+-- ===================== Enums =====================
 CREATE TYPE chamado_status_enum AS ENUM ('aberto', 'em_atendimento', 'resolvido', 'cancelado');
 CREATE TYPE comando_status_enum AS ENUM ('enfileirado', 'enviado', 'executado', 'falhou', 'timeout', 'rejeitado');
 CREATE TYPE comando_tipo_enum   AS ENUM ('wol', 'shutdown', 'reboot', 'health_on_demand');
 
--- ===================== Pessoas / RBAC =====================
+-- ===================== People and RBAC =====================
 CREATE TABLE usuario (
   id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   entra_oid TEXT UNIQUE,
@@ -26,23 +26,23 @@ CREATE TABLE usuario_papel (
   PRIMARY KEY (usuario_id, papel)
 );
 
--- ===================== Estrutura física =====================
+-- ===================== Physical structure =====================
 CREATE TABLE andar (
   id               SMALLINT PRIMARY KEY,
   numero           SMALLINT UNIQUE NOT NULL,
   predio           TEXT NOT NULL DEFAULT 'principal',
-  monitor_atual_id UUID REFERENCES usuario(id)   -- roteamento por andar: FK simples (sem vigência temporal)
+  monitor_atual_id UUID REFERENCES usuario(id)   -- Floor routing through a simple foreign key.
 );
 
 CREATE TABLE sala (
   id            INT PRIMARY KEY,
   numero        INT UNIQUE NOT NULL,
   andar_id      SMALLINT NOT NULL REFERENCES andar(id),
-  netblock_cidr CIDR NOT NULL UNIQUE,            -- IP é tabela, não fórmula
+  netblock_cidr CIDR NOT NULL UNIQUE,            -- Network assignments are stored data, not formulas.
   ip_professor  INET NOT NULL
 );
 
--- ===================== M1 — Atendimento ao Aluno =====================
+-- ===================== M1 — Student support =====================
 CREATE TABLE categoria_problema (
   id                SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nome              TEXT UNIQUE NOT NULL,
@@ -96,14 +96,14 @@ CREATE TABLE mensagem_chat (
   autor_nome    TEXT NOT NULL,
   autor_papel   TEXT,
   corpo         TEXT NOT NULL,
-  client_msg_id TEXT,                  -- idempotência do envio
+  client_msg_id TEXT,                  -- Message-send idempotency key.
   enviada_em    TIMESTAMPTZ NOT NULL DEFAULT now(),
   lida_em       TIMESTAMPTZ
 );
 CREATE INDEX idx_mensagem_conversa ON mensagem_chat (conversa_id, enviada_em);
 CREATE UNIQUE INDEX idx_mensagem_dedupe ON mensagem_chat (conversa_id, client_msg_id) WHERE client_msg_id IS NOT NULL;
 
--- ===================== M2 — Salas e Equipamentos =====================
+-- ===================== M2 — Labs and equipment =====================
 CREATE TABLE servidor_relay (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   nome        TEXT NOT NULL,
@@ -190,7 +190,7 @@ CREATE TABLE comando_maquina (
 );
 CREATE INDEX idx_comando_pendente ON comando_maquina (status, criado_em) WHERE status IN ('enfileirado', 'enviado');
 
--- ===================== Transversal =====================
+-- ===================== Shared infrastructure =====================
 CREATE TABLE allowlist_rede (
   id        SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   cidr      CIDR UNIQUE NOT NULL,

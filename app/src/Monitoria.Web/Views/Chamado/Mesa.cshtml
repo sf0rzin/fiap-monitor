@@ -1,12 +1,12 @@
-@{ ViewBag.Title = "Mesa do professor"; Layout = "~/Views/Shared/_LayoutAluno.cshtml"; }
+@{ ViewBag.Title = "Teacher desk"; Layout = "~/Views/Shared/_LayoutAluno.cshtml"; }
 <div class="mon-mesa">
     <div class="bloco" style="max-width:380px;text-align:center;padding:28px">
         <img src="@Url.Content("~/Content/images/logo-fiap.png")" height="26" alt="FIAP" />
-        <h2 style="border:0;margin-top:14px">Problema no computador?</h2>
-        <p class="mon-muted">Aponte a câmera do celular para o QR e fale com a monitoria — sem sair do lugar.</p>
+        <h2 style="border:0;margin-top:14px">Computer problem?</h2>
+        <p class="mon-muted">Scan the QR code to contact the monitoring team without leaving the room.</p>
         <div id="qr" class="mon-qr"></div>
-        <p class="mon-muted">Sala @ViewBag.Sala</p>
-        <a href="@Url.Action("Novo", "Chamado", new { sala = ViewBag.Sala })" class="btn btn-padrao">Ou abra aqui mesmo</a>
+        <p class="mon-muted">Room @ViewBag.Sala</p>
+        <a href="@Url.Action("Novo", "Chamado", new { sala = ViewBag.Sala })" class="btn btn-padrao">Open the form here</a>
     </div>
 </div>
 

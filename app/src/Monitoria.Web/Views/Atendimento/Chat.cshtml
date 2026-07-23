@@ -1,66 +1,66 @@
 @model Monitoria.Web.Models.ChamadoDetalhe
-@{ ViewBag.Title = "Atendimento " + Model.Chamado.Codigo; }
+@{ ViewBag.Title = "Support " + Model.Chamado.Codigo; }
 
 @if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
 <h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> @Model.Chamado.Titulo <small class="mon-muted">&mdash; @Model.Chamado.Codigo</small></h1>
-<p><a href="@Url.Action("Index", "Atendimento")" class="mon-back">&laquo; Fila</a></p>
+<p><a href="@Url.Action("Index", "Atendimento")" class="mon-back">&laquo; Queue</a></p>
 
 <div class="mon-chat-layout">
     <div class="bloco">
-        <h2>@Model.Chamado.SolicitanteNome <small class="mon-muted">&mdash; Sala @Model.Chamado.SalaNumero (andar @Model.Chamado.AndarNumero) &middot; @Model.Chamado.Categoria &middot; <span class="mon-status mon-status-@Model.Chamado.Status">@Model.Chamado.Status.Replace("_", " ")</span></small></h2>
+        <h2>@Model.Chamado.SolicitanteNome <small class="mon-muted">&mdash; Room @Model.Chamado.SalaNumero (floor @Model.Chamado.AndarNumero) &middot; @Model.Chamado.Categoria &middot; <span class="mon-status mon-status-@Model.Chamado.Status">@(Model.Chamado.Status == "aberto" ? "open" : Model.Chamado.Status == "em_atendimento" ? "in progress" : Model.Chamado.Status == "resolvido" ? "resolved" : Model.Chamado.Status)</span></small></h2>
         @if (!string.IsNullOrWhiteSpace(Model.Chamado.Descricao)) { <p>@Model.Chamado.Descricao</p> }
         @Html.Partial("_ChatBox", Model)
     </div>
 
     <div class="bloco mon-chat-side">
-        <h3>Ações</h3>
+        <h3>Actions</h3>
         @using (Html.BeginForm("Resolver", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
-        { <button class="btn btn-success mon-block" type="submit">Resolver chamado</button> }
+        { <button class="btn btn-success mon-block" type="submit">Resolve request</button> }
         @using (Html.BeginForm("Encaminhar", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
-        { <button class="btn btn-default mon-block" type="submit">Encaminhar ao Suporte</button> }
-        @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Encaminhado ao Suporte.</div> }
+        { <button class="btn btn-default mon-block" type="submit">Escalate to IT support</button> }
+        @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Escalated to IT support.</div> }
 
         <hr />
-        <div class="mon-small mon-muted" style="margin-bottom:6px">Resolver remoto (sem ir à sala):</div>
-        <button type="button" class="btn btn-padrao mon-block" id="btn-resetar">Resetar senha</button>
-        <button type="button" class="btn btn-padrao mon-block" id="btn-desbloquear">Desbloquear conta</button>
-        <button type="button" class="btn btn-padrao mon-block" id="btn-ligar">Ligar PC (WoL)</button>
-        <a class="btn btn-default mon-block" href="@Url.Action("Detalhe", "Salas", new { id = Model.Chamado.SalaNumero })">Ver saúde da sala</a>
+        <div class="mon-small mon-muted" style="margin-bottom:6px">Resolve remotely without visiting the room:</div>
+        <button type="button" class="btn btn-padrao mon-block" id="btn-resetar">Reset password</button>
+        <button type="button" class="btn btn-padrao mon-block" id="btn-desbloquear">Unlock account</button>
+        <button type="button" class="btn btn-padrao mon-block" id="btn-ligar">Power on computer (WoL)</button>
+        <a class="btn btn-default mon-block" href="@Url.Action("Detalhe", "Salas", new { id = Model.Chamado.SalaNumero })">View room health</a>
     </div>
 </div>
 
-@* Modal: conta do aluno (resetar senha / desbloquear) *@
+@* Student account modal for password reset and unlock actions. *@
 <div id="modal-conta" class="mon-modal">
     <div class="mon-modal-box">
-        <h3 id="mc-titulo">Resetar senha</h3>
+        <h3 id="mc-titulo">Reset password</h3>
         <form method="post" action="@Url.Action("Acao", "Atendimento")">
             <input type="hidden" name="id" value="@Model.Chamado.Id" />
             <input type="hidden" name="tipo" id="mc-tipo" value="resetar" />
-            <label>RM do aluno</label>
+            <label>Student ID</label>
             <input name="rm" id="mc-rm" class="form-control" placeholder="Ex.: 550000" autocomplete="off" />
             <div id="mc-resultado" class="mon-small" style="margin:8px 0;min-height:16px"></div>
             <div class="mon-modal-acoes">
-                <button type="button" class="btn btn-default" id="mc-consultar">Consultar</button>
-                <button type="submit" class="btn btn-padrao" id="mc-confirmar">Resetar senha</button>
-                <button type="button" class="btn btn-default mon-modal-fechar">Cancelar</button>
+                <button type="button" class="btn btn-default" id="mc-consultar">Look up</button>
+                <button type="submit" class="btn btn-padrao" id="mc-confirmar">Reset password</button>
+                <button type="button" class="btn btn-default mon-modal-fechar">Cancel</button>
             </div>
         </form>
     </div>
 </div>
 
-@* Modal: ligar PC (pede o número da máquina) *@
+@* Computer power-on modal. *@
 <div id="modal-ligar" class="mon-modal">
     <div class="mon-modal-box">
-        <h3>Ligar PC (Wake-on-LAN)</h3>
+        <h3>Power on computer (Wake-on-LAN)</h3>
         <form method="post" action="@Url.Action("Acao", "Atendimento")">
             <input type="hidden" name="id" value="@Model.Chamado.Id" />
             <input type="hidden" name="tipo" value="wol" />
-            <label>Número do PC na sala <span class="mon-muted">(ex.: professor = 100)</span></label>
+            <label>Computer number in the room <span class="mon-muted">(example: teacher = 100)</span></label>
             <input name="pc" type="number" value="100" min="100" class="form-control" />
             <div class="mon-modal-acoes">
-                <button type="submit" class="btn btn-padrao">Ligar</button>
-                <button type="button" class="btn btn-default mon-modal-fechar">Cancelar</button>
+                <button type="submit" class="btn btn-padrao">Power on</button>
+                <button type="button" class="btn btn-default mon-modal-fechar">Cancel</button>
             </div>
         </form>
     </div>
@@ -78,35 +78,35 @@
             $('#mc-rm').val(''); $('#mc-resultado').html('');
             $('#modal-conta').addClass('aberto');
         }
-        $('#btn-resetar').on('click', function () { abrirConta('resetar', 'Resetar senha'); });
-        $('#btn-desbloquear').on('click', function () { abrirConta('desbloquear', 'Desbloquear conta'); });
+        $('#btn-resetar').on('click', function () { abrirConta('resetar', 'Reset password'); });
+        $('#btn-desbloquear').on('click', function () { abrirConta('desbloquear', 'Unlock account'); });
         $('#btn-ligar').on('click', function () { $('#modal-ligar').addClass('aberto'); });
         $('.mon-modal-fechar').on('click', function () { $(this).closest('.mon-modal').removeClass('aberto'); });
         $('.mon-modal').on('click', function (e) { if (e.target === this) $(this).removeClass('aberto'); });
         $('#mc-consultar').on('click', function () {
             var rm = $('#mc-rm').val();
-            $('#mc-resultado').text('consultando...');
+            $('#mc-resultado').text('looking up...');
             $.post('@Url.Action("Consultar", "Atendimento")', { rm: rm }, function (r) {
-                if (r.ok) { $('#mc-resultado').html('<b>' + r.nome + '</b> &middot; ' + r.status + ' &middot; último acesso ' + r.ultimoAcesso); }
-                else { $('#mc-resultado').text(r.erro || 'não encontrado'); }
+                if (r.ok) { $('#mc-resultado').html('<b>' + r.nome + '</b> &middot; ' + r.status + ' &middot; last access ' + r.ultimoAcesso); }
+                else { $('#mc-resultado').text(r.erro || 'not found'); }
             });
         });
 
-        // Resetar/Desbloquear via AJAX — mostra o resultado (e a senha) no próprio dialog.
+        // Account actions run through AJAX and display their result in the dialog.
         $('#modal-conta form').on('submit', function (e) {
             e.preventDefault();
             $.post('@Url.Action("Acao", "Atendimento")', { id: @Model.Chamado.Id, tipo: $('#mc-tipo').val(), rm: $('#mc-rm').val() }, function (r) {
                 if (r.ok && r.senha) {
-                    $('#mc-resultado').html('Senha temporária: <b id="mc-senha">' + r.senha + '</b> <button type="button" class="btn btn-default btn-xs" id="mc-copiar">copiar</button><div class="mon-small mon-muted">passe esta senha ao aluno.</div>');
+                    $('#mc-resultado').html('Temporary password: <b id="mc-senha">' + r.senha + '</b> <button type="button" class="btn btn-default btn-xs" id="mc-copiar">copy</button><div class="mon-small mon-muted">Share this password with the student.</div>');
                 } else if (r.ok) {
-                    $('#mc-resultado').html('<span class="mon-status-resolvido">Feito.</span>');
-                } else { $('#mc-resultado').text(r.erro || 'erro'); }
+                    $('#mc-resultado').html('<span class="mon-status-resolvido">Done.</span>');
+                } else { $('#mc-resultado').text(r.erro || 'error'); }
             });
         });
         $('#modal-conta').on('click', '#mc-copiar', function () {
             var t = $('<textarea>').val($('#mc-senha').text()).css({ position: 'fixed', opacity: 0 }).appendTo('body');
             t[0].select(); try { document.execCommand('copy'); } catch (e) { }
-            t.remove(); $(this).text('copiado!');
+            t.remove(); $(this).text('copied!');
         });
     </script>
 }

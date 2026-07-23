@@ -1,55 +1,21 @@
 @{ ViewBag.Title = "Dashboard"; }
 
-<h1 style="margin-bottom: 5px">
-    <span class="glyphicon glyphicon-home"></span> Dashboard
-</h1>
+<h1><span class="glyphicon glyphicon-home"></span> Operations dashboard</h1>
+<p class="mon-muted">Student support and computer lab operations in one place.</p>
 
-<div class="grid dashboard">
-    <div class="row">
-        <!-- Maior-->
-        <div class="col-md-12 connectedSortable ui-sortable">
-        </div>
-
-        <!-- Esquerda-->
-        <div class="col-md-8 connectedSortable ui-sortable">
-            <div class="ui-sortable-handle">
-                <div class="ui-sortable-handle">
-                    <section class="bloco">
-                        <div class="box-header">
-                            <h2>
-                                Serviços mais Acessados
-                                <a title="" data-codigowidget="1" class="fa fa-remove" data-toggle="tooltip" data-original-title="Desabilitar" data-placement="top"></a>
-                            </h2>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <ul class="lista-mais-acessados">
-                                        <a class="link-menu mon-destaque" href="@Url.Action("Index", "Salas")"><li>Salas e Equipamentos</li></a>
-                                        <a class="link-menu mon-destaque" href="@Url.Action("Index", "Atendimento")"><li>Atendimento ao Aluno/Professor</li></a>
-                                        <a class="link-menu" data-codigo-modulo="2105" href="/net/Suporte/Horario"><li>Horário</li></a>
-                                        <a class="link-menu" data-codigo-modulo="2091" href="/net/RedefinicaoSenha/Monitor"><li>Redefinição de senha</li></a>
-                                        <a class="link-menu" data-codigo-modulo="2311" href="/net/AcessoAlura"><li>Acesso Alura</li></a>
-                                        <a class="sistema-legado" data-codigo-modulo="2708" href="/programas/AssinaturaFiapCopi/default.asp"><li>Assinatura de E-mail</li></a>
-                                        <a class="link-menu" data-codigo-modulo="3271" href="/net/iframe?url=/php/next-ingresso-cliente"><li>Comprar Convites NEXT 2025</li></a>
-                                    </ul>
-                                </div>
-                                <div class="col-md-6">
-                                    <ul class="lista-mais-acessados">
-                                        <a class="link-menu" data-codigo-modulo="2177" href="/net/MapeamentoLocacao"><li>Locações</li></a>
-                                        <a class="link-menu" data-codigo-modulo="2104" href="/net/Suporte"><li>Chamados</li></a>
-                                        <a class="link-menu" data-codigo-modulo="2117" href="/net/SolicitacaoMaker"><li>Solicitação Maker</li></a>
-                                        <a class="sistema-legado" data-codigo-modulo="879" href="/Programas/ParceriaFiap/Administrativo/default.asp"><li>Benefícios exclusivos</li></a>
-                                        <a class="sistema-legado" data-codigo-modulo="2601" href="/intranet3/Programas/TemplatesFormularios/default.asp?filename=SolicitacaoBolsaGraduacaoColegio.doc"><li>Solicitação de Bolsa de Estudos para Graduação e Colégio</li></a>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-            </div>
-        </div>
-
-        <!-- Direita -->
-        <div class="col-md-4">
-        </div>
-    </div><!--/row-->
+<div class="row" style="margin-top:24px">
+    <div class="col-md-6">
+        <section class="bloco">
+            <h2>Student support</h2>
+            <p>Review room-aware requests, chat in real time, and resolve common issues remotely.</p>
+            <a class="btn btn-padrao" href="@Url.Action("Index", "Atendimento")">Open support queue</a>
+        </section>
+    </div>
+    <div class="col-md-6">
+        <section class="bloco">
+            <h2>Labs and equipment</h2>
+            <p>Inspect computer health, inventory alerts, and audited power controls.</p>
+            <a class="btn btn-padrao" href="@Url.Action("Index", "Salas")">Open lab dashboard</a>
+        </section>
+    </div>
 </div>
