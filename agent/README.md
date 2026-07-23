@@ -1,9 +1,11 @@
-# agent/ — Scripts zero-install (PowerShell)
+# `agent/` — Demo helpers
 
-Scripts entregues por **GPO / Scheduled Task** (nada de pacote .exe/MSI instalado nos PCs).
+These scripts support deterministic local and cloud demonstrations of the health and relay protocols:
 
-- `healthcheck.ps1` — coleta via `Get-CimInstance` (CPU/RAM/disco/uptime/inventário+seriais) → assina **HMAC-SHA256** sobre o raw body → `POST /health/report`. Roda no boot + a cada 5 min (jitter).
-- `relay-sala.ps1` — roda no **PC do professor `.100`** (sempre ligado, mesma L2 da sala): faz long-poll de saída ao relay, emite o **magic packet** do WoL e executa `shutdown.exe` local. É de onde o WoL "nasce dentro da sala".
-- `gpo/` — templates de startup / scheduled task.
+- `healthcheck.ps1` and `healthcheck.py` submit signed health and inventory reports.
+- `relay-sim.ps1` polls the outbound command queue and acknowledges simulated power actions.
+- `relay.py` provides the equivalent lightweight Python relay used by earlier demo infrastructure.
 
-Detalhes do protocolo em [`docs/ARQUITETURA.md`](../docs/ARQUITETURA.md) §6.
+Production lab computers remain **agentless**. The Windows control worker in [`app/src/Monitoria.ControlWorker`](../app/src/Monitoria.ControlWorker) collects health through native WinRM and executes room commands centrally.
+
+Protocol and trust-boundary details are documented in [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).

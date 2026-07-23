@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Clone autenticado da casca do intranet FIAP (Playwright) — uso interno, com salvaguardas de LGPD",
+  "description": "Authenticated capture of the FIAP intranet shell with privacy safeguards",
   "scripts": {
     "login": "node login.mjs",
     "crawl": "node crawl.mjs"

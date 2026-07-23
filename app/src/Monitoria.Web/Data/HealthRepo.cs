@@ -27,13 +27,13 @@ namespace Monitoria.Web.Data
                     "SELECT id FROM maquina WHERE ip = @ip", new { ip = ipMaquina });
                 if (maqId == null) return null;
 
-                // Componentes reportados (tipo|identificador).
+                // Reported components use the type|identifier format.
                 var reportados = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 if (j["componentes"] is JArray comps)
                     foreach (var cc in comps)
                         reportados.Add((string)cc["tipo"] + "|" + (string)cc["identificador"]);
 
-                // Diff contra o baseline esperado -> detecção de furto.
+                // Compare reported inventory with the expected baseline for theft detection.
                 var baseline = c.Query(
                     "SELECT tipo, identificador FROM inventario_componente WHERE maquina_id = @m AND esperado = 1",
                     new { m = maqId }).ToList();
@@ -48,7 +48,7 @@ namespace Monitoria.Web.Data
                         new { p = presente, m = maqId, t = tipo, i = id });
                     if (!presente) faltando.Add(tipo + " " + id);
                 }
-                string alerta = faltando.Count > 0 ? "Possível furto: " + string.Join(", ", faltando) : null;
+                string alerta = faltando.Count > 0 ? "Possible theft: " + string.Join(", ", faltando) : null;
                 bool compOk = faltando.Count == 0;
 
                 var p = new
@@ -65,7 +65,7 @@ namespace Monitoria.Web.Data
                     alerta
                 };
 
-                // Upsert do estado atual (ON CONFLICT do Postgres -> MERGE do SQL Server).
+                // Upsert current state using SQL Server MERGE instead of PostgreSQL ON CONFLICT.
                 c.Execute(@"
                     MERGE health_snapshot_atual AS t
                     USING (SELECT @m AS maquina_id) AS s ON t.maquina_id = s.maquina_id

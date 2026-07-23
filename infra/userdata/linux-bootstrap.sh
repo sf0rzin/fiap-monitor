@@ -1,5 +1,5 @@
 #!/bin/bash
-# Boot da EC2 Linux: Docker + Postgres 16 + schema/seed (puxados do S3).
+# Bootstrap Linux EC2 with Docker, PostgreSQL 16, and database scripts from S3.
 set -x
 exec > /var/log/monitoria-bootstrap.log 2>&1
 
@@ -10,13 +10,13 @@ docker run -d --name pg --restart always \
   -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=monitoria \
   -p 5432:5432 postgres:16-alpine
 
-# espera o Postgres aceitar conexões
+# Wait until PostgreSQL accepts connections.
 for i in $(seq 1 40); do
   docker exec pg pg_isready -U postgres -d monitoria && break
   sleep 3
 done
 
-# baixa os SQLs do bucket de artefatos e aplica
+# Download and apply SQL scripts from the artifact bucket.
 mkdir -p /root/db
 aws s3 cp "s3://${bucket}/db/" /root/db/ --recursive --region ${region}
 

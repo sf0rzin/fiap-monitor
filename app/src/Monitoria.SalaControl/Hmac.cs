@@ -4,8 +4,8 @@ using System.Text;
 namespace Monitoria.SalaControl
 {
     /// <summary>
-    /// HMAC-SHA256 em hex — MESMO esquema do HealthController (assinatura sobre os
-    /// bytes UTF-8 do corpo). É o que faz o back confiar no reporte do servidor.
+    /// HMAC-SHA256 in hexadecimal, matching HealthController exactly. The signature
+    /// covers the UTF-8 request-body bytes and authenticates control-server reports.
     /// </summary>
     public static class Hmac
     {

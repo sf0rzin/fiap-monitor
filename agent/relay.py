@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-relay.py — Servidor-relay (pull-only), contraparte do relay-sim.ps1, para a EC2 Linux
-que alcança as salas isoladas. O monitor NUNCA fala com o relay; o relay só fala com o
-back, autenticado por segredo compartilhado (mTLS em produção).
+Pull-only relay server for the Linux EC2 instance that can reach isolated labs.
+The monitor never contacts the relay directly. The relay only contacts the backend
+and authenticates with a shared secret (mTLS in production).
 
-Loop: puxa a fila do back (GET /Relay/Fila), executa cada comando e confirma (POST /Relay/Ack).
-Para o fake-PC da sala (que roda um agente de health), o relay controla a energia DE VERDADE
-via SSH: 'shutdown' mata o agente (para de reportar -> dashboard offline); 'wol' reinicia.
-Assim o estado de energia "cola" mesmo com o agente postando a cada 30s.
+The loop pulls commands from GET /Relay/Fila, executes them, and acknowledges them
+through POST /Relay/Ack. For the demo PC, SSH controls the health agent process so
+shutdown and wake commands are reflected by the dashboard.
 
-Env: WEB_IP (host do back), FIAP_RELAY_SECRET, SALA_PC, SSH_KEY, POLL_S.
+Environment: WEB_IP, FIAP_RELAY_SECRET, SALA_PC, SSH_KEY, and POLL_S.
 """
 import json, urllib.request, time, subprocess, os
 
@@ -41,7 +40,7 @@ def http(path, data=None):
 
 
 def executar(tipo, ip):
-    # Só o fake-PC .101 é uma máquina real (agente). Os outros refletem só via ACK.
+    # Only demo PC .101 runs an agent. Other machines are represented by acknowledgements.
     if ip != SALA_PC:
         return
     if tipo == "shutdown":
@@ -52,7 +51,7 @@ def executar(tipo, ip):
 
 
 def loop():
-    print("relay-aws iniciado; back=%s sala=%s" % (BASE, SALA_PC), flush=True)
+    print("relay-aws started; backend=%s lab_pc=%s" % (BASE, SALA_PC), flush=True)
     while True:
         try:
             raw = http("/Relay/Fila")
@@ -61,7 +60,7 @@ def loop():
                 cmds = [cmds]
             for c in cmds:
                 tipo, ip, cid = c.get("Tipo"), c.get("Ip"), c.get("Id")
-                print("exec '%s' em %s (id=%s)" % (tipo, ip, cid), flush=True)
+                print("executing '%s' on %s (id=%s)" % (tipo, ip, cid), flush=True)
                 executar(tipo, ip)
                 http("/Relay/Ack", {"id": cid, "status": "executado",
                                     "resultado": {"via": "relay-aws", "ip": ip}})

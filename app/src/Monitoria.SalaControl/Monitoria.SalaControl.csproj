@@ -1,15 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Monitoria.SalaControl — SDK COMPARTILHADO entre o intranet (.NET Framework 4.8)
-    e o servidor de controle (.NET 8). É o contrato único da solução: DTOs de saúde,
-    comandos, assinatura HMAC e o cliente do back. Targeta netstandard2.0 justamente
-    para ser referenciável pelos DOIS mundos sem duplicar código.
+    Monitoria.SalaControl is the shared SDK used by the intranet (.NET Framework 4.8)
+    and the control server (.NET 8). It defines health DTOs, commands, and HMAC helpers.
+    netstandard2.0 lets both runtimes use the same contract without duplicated code.
   -->
   <!--
-    ZERO dependências externas de propósito: o intranet (net48) carrega esta DLL
-    no scan de assemblies do MVC. Sem System.Text.Json aqui = sem dor de binding
-    redirect no net48. A serialização (que usa STJ) vive no worker (net8).
+    The project intentionally has no external dependencies. The MVC application scans
+    this assembly on net48, so serialization remains in the net8 worker and avoids
+    System.Text.Json binding redirects in the legacy application.
   -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>

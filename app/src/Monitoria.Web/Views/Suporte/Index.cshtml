@@ -1,35 +1,35 @@
 @model IEnumerable<Monitoria.Web.Models.ChamadoItem>
-@{ ViewBag.Title = "Fila do Suporte"; var af = ViewBag.AndarFiltro as int?; var sf = ViewBag.StatusFiltro as string; }
+@{ ViewBag.Title = "IT escalation queue"; var af = ViewBag.AndarFiltro as int?; var sf = ViewBag.StatusFiltro as string; }
 
 @if (TempData["flash"] != null) { <div class="mon-flash">@TempData["flash"]</div> }
 
-<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-wrench"></span> Fila do Suporte</h1>
-<p><a href="@Url.Action("Index", "Atendimento")" class="mon-back">&laquo; Atendimento</a></p>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-wrench"></span> IT escalation queue</h1>
+<p><a href="@Url.Action("Index", "Atendimento")" class="mon-back">&laquo; Support queue</a></p>
 
 <div class="bloco">
-    <h2>Chamados encaminhados <small class="mon-muted">&mdash; todos os andares</small></h2>
+    <h2>Escalated requests <small class="mon-muted">&mdash; all floors</small></h2>
 
     <div class="mon-filtros">
-        <span class="mon-small mon-muted">Andar:</span>
-        <a href="@Url.Action("Index", new { status = sf })" class="mon-filtro @(af == null ? "ativo" : "")">Todos</a>
+        <span class="mon-small mon-muted">Floor:</span>
+        <a href="@Url.Action("Index", new { status = sf })" class="mon-filtro @(af == null ? "ativo" : "")">All</a>
         @foreach (var n in new[] { 1, 2, 3, 4, 5 })
         {
-            <a href="@Url.Action("Index", new { andar = n, status = sf })" class="mon-filtro @(af == n ? "ativo" : "")">@n@(n == 2 ? "º (real)" : "º")</a>
+            <a href="@Url.Action("Index", new { andar = n, status = sf })" class="mon-filtro @(af == n ? "ativo" : "")">@n@(n == 2 ? " (live)" : "")</a>
         }
     </div>
     <div class="mon-filtros">
         <span class="mon-small mon-muted">Status:</span>
-        <a href="@Url.Action("Index", new { andar = af })" class="mon-filtro @(string.IsNullOrEmpty(sf) ? "ativo" : "")">Todos</a>
+        <a href="@Url.Action("Index", new { andar = af })" class="mon-filtro @(string.IsNullOrEmpty(sf) ? "ativo" : "")">All</a>
         @foreach (var st in new[] { "aberto", "em_atendimento", "resolvido" })
         {
-            <a href="@Url.Action("Index", new { andar = af, status = st })" class="mon-filtro @(sf == st ? "ativo" : "")">@st.Replace("_", " ")</a>
+            <a href="@Url.Action("Index", new { andar = af, status = st })" class="mon-filtro @(sf == st ? "ativo" : "")">@(st == "aberto" ? "open" : st == "em_atendimento" ? "in progress" : "resolved")</a>
         }
     </div>
 
     <div class="table-responsive">
     <table class="table table-striped">
         <thead>
-            <tr><th>Chamado</th><th>Solicitante</th><th>Sala</th><th>Andar</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th></th></tr>
+            <tr><th>Request</th><th>Requester</th><th>Room</th><th>Floor</th><th>Category</th><th>Priority</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
         @foreach (var ch in Model)
@@ -38,13 +38,13 @@
                 <td><b>@ch.Titulo</b><div class="mon-host">@ch.Codigo &middot; @ch.AbertoEm.ToLocalTime().ToString("HH:mm")</div></td>
                 <td>@ch.SolicitanteNome</td>
                 <td>@ch.SalaNumero</td>
-                <td>@ch.AndarNumero@(ch.AndarNumero == 2 ? "º (real)" : "º")</td>
+                <td>@ch.AndarNumero@(ch.AndarNumero == 2 ? " (live)" : "")</td>
                 <td>@ch.Categoria</td>
-                <td><span class="mon-prio mon-prio-@ch.Prioridade">@ch.Prioridade</span></td>
-                <td><span class="mon-status mon-status-@ch.Status">@ch.Status.Replace("_", " ")</span></td>
+                <td><span class="mon-prio mon-prio-@ch.Prioridade">@(ch.Prioridade == "alta" ? "high" : ch.Prioridade == "media" ? "medium" : ch.Prioridade == "baixa" ? "low" : ch.Prioridade)</span></td>
+                <td><span class="mon-status mon-status-@ch.Status">@(ch.Status == "aberto" ? "open" : ch.Status == "em_atendimento" ? "in progress" : ch.Status == "resolvido" ? "resolved" : ch.Status)</span></td>
                 <td>
                     @if (ch.Id > 0)
-                    { <a class="btn btn-default btn-xs" href="@Url.Action("Chat", "Atendimento", new { id = ch.Id })">Ver chat</a> }
+                    { <a class="btn btn-default btn-xs" href="@Url.Action("Chat", "Atendimento", new { id = ch.Id })">View chat</a> }
                     else
                     { <span class="mon-muted mon-small">—</span> }
                 </td>
@@ -52,7 +52,7 @@
         }
         @if (!Model.Any())
         {
-            <tr><td colspan="8" class="mon-muted">Nenhum chamado no Suporte com esse filtro.</td></tr>
+            <tr><td colspan="8" class="mon-muted">No escalated requests match this filter.</td></tr>
         }
         </tbody>
     </table>

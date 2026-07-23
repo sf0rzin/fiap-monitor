@@ -1,41 +1,41 @@
 @{
-    ViewBag.Title = "Abrir chamado";
+    ViewBag.Title = "Open a support request";
     Layout = "~/Views/Shared/_LayoutAluno.cshtml";
     var cats = ViewBag.Categorias as System.Collections.Generic.List<Monitoria.Web.Models.CategoriaItem>;
 }
 
-<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> Preciso de ajuda</h1>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-comment"></span> I need help</h1>
 
 <div class="bloco" style="max-width:560px">
-    <h2>Abrir chamado</h2>
-    <p class="mon-muted">Conta pra gente o que houve — um monitor já te responde por aqui.</p>
+    <h2>Open a support request</h2>
+    <p class="mon-muted">Tell us what happened. A monitor will reply here shortly.</p>
 
     @if (ViewBag.Erro != null) { <div class="mon-flash mon-flash-erro">@ViewBag.Erro</div> }
 
     @using (Html.BeginForm("Criar", "Chamado", FormMethod.Post))
     {
         <div class="form-group">
-            <label>Seu nome</label>
+            <label>Your name</label>
             <input name="nome" class="form-control" required />
         </div>
         <div class="form-group">
-            <label>Sala</label>
+            <label>Room</label>
             <input name="sala" class="form-control" type="number" value="@(ViewBag.Sala ?? "")" required />
         </div>
         <div class="form-group">
-            <label>Tipo de problema</label>
+            <label>Issue type</label>
             <select name="categoria" class="form-control">
                 @if (cats != null) { foreach (var cat in cats) { <option value="@cat.Id">@cat.Nome</option> } }
             </select>
         </div>
         <div class="form-group">
-            <label>Resumo do problema</label>
-            <input name="titulo" class="form-control" placeholder="Ex.: Esqueci minha senha" required />
+            <label>Issue summary</label>
+            <input name="titulo" class="form-control" placeholder="Example: I forgot my password" required />
         </div>
         <div class="form-group">
-            <label>Detalhes (opcional)</label>
+            <label>Details (optional)</label>
             <textarea name="descricao" class="form-control" rows="3"></textarea>
         </div>
-        <button class="btn btn-padrao" type="submit">Abrir chamado</button>
+        <button class="btn btn-padrao" type="submit">Open request</button>
     }
 </div>

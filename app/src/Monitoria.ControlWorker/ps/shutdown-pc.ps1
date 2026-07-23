@@ -2,8 +2,8 @@ param(
   [Parameter(Mandatory = $true)][string]$Ip,
   [string]$User = "Administrator"
 )
-# DESLIGAR agentless: shutdown REAL do SO via WinRM (idêntico ao 'shutdown -m' da FIAP).
-# Na AWS isso faz a instância entrar em 'stopped' — energia real desligada.
+# Agentless operating-system shutdown through WinRM. In the AWS demo this moves the
+# instance into the stopped state, representing a real power-off operation.
 $ErrorActionPreference = "Stop"
 $pw   = ConvertTo-SecureString $env:PCPW -AsPlainText -Force
 $cred = New-Object System.Management.Automation.PSCredential($User, $pw)

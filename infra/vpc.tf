@@ -1,4 +1,4 @@
-# VPC + bloco secundário (10.3.x) que espelha o endereçamento real das salas.
+# VPC with a secondary 10.3.x block that mirrors the physical lab addressing scheme.
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
@@ -20,7 +20,7 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
-# ---------- Subnet pública: relay/back e web ----------
+# ---------- Public subnet: relay/backend and web ----------
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.public_subnet_cidr
@@ -43,7 +43,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# ---------- Subnets de SALA: privadas e ISOLADAS (sem rota 0.0.0.0/0) ----------
+# ---------- Private, isolated lab subnets with no 0.0.0.0/0 route ----------
 resource "aws_subnet" "sala" {
   for_each          = var.salas
   vpc_id            = aws_vpc.main.id
@@ -58,7 +58,7 @@ resource "aws_subnet" "sala" {
   depends_on = [aws_vpc_ipv4_cidr_block_association.salas]
 }
 
-# Route table das salas: SÓ rota local (a "local" é implícita). Sem saída p/ internet => isolamento.
+# Lab route table: the implicit local route only. No internet route preserves isolation.
 resource "aws_route_table" "sala" {
   vpc_id = aws_vpc.main.id
   tags   = { Name = "${var.projeto}-rt-sala" }

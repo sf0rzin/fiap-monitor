@@ -1,15 +1,15 @@
-# app/ — Aplicação ASP.NET MVC 5
+# `app/` — ASP.NET application
 
-Solução .NET Framework que espelha o intranet da FIAP. Contém o app web + os dois módulos da Monitoria.
+The application mirrors FIAP's intranet stack and contains three projects:
 
-```
+```text
 Monitoria.sln
 src/
-  Monitoria.Web/      App MVC; _Layout vindo do clone; Areas/Monitoria (Controllers + Views + Hubs SignalR); Auth/ (stub p/ demo)
-  Monitoria.Core/     Domínio, máquinas de estado, roteamento por andar, diff de inventário (anti-furto)
-  Monitoria.Data/     Acesso a dados (Npgsql/Dapper ou EF), migrations Postgres
-  Monitoria.Relay/    Cliente da fila outbound, HMAC, long-poll mTLS
-tests/                Unit: roteamento, RBAC, HMAC, diff de inventário
+  Monitoria.Web/            ASP.NET MVC 5 intranet and monitoring panel
+  Monitoria.SalaControl/    Dependency-free shared contracts and HMAC helpers
+  Monitoria.ControlWorker/  .NET 8 Windows worker for health checks and commands
 ```
 
-Roda em **Windows + IIS**. Ver [`docs/DECISOES.md`](../docs/DECISOES.md) (D-001).
+`Monitoria.Web` runs on **Windows and IIS**. The shared library targets .NET Standard 2.0 so both the .NET Framework 4.8 web application and the .NET 8 worker use the same contracts.
+
+See [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) for the request flow, security model, and deployment topology.

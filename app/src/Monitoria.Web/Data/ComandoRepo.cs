@@ -16,7 +16,7 @@ namespace Monitoria.Web.Data
 
     public static class ComandoRepo
     {
-        // Enfileira um comando (wol/shutdown) para todas as máquinas ativas da sala.
+        // Queue a power command for every active computer in the room.
         public static int EnfileirarParaSala(int numeroSala, string tipo, Guid solicitanteId)
         {
             using (var c = Db.Open())
@@ -30,7 +30,7 @@ namespace Monitoria.Web.Data
                     new { numero = numeroSala, tipo, sol = solicitanteId });
         }
 
-        // Enfileira um comando para UMA máquina (controle por PC).
+        // Queue a command for one computer.
         public static int EnfileirarParaMaquina(int numeroSala, int numeroNaSala, string tipo, Guid solicitanteId)
         {
             using (var c = Db.Open())
@@ -44,9 +44,9 @@ namespace Monitoria.Web.Data
                     new { numero = numeroSala, pc = numeroNaSala, tipo, sol = solicitanteId });
         }
 
-        // O relay PUXA a fila: marca os pendentes como 'enviado' e os retorna (pull-only).
-        // ESCOPADO por relay (X-Relay-Id): cada servidor só puxa os comandos da SUA sala.
-        // Sem relayId válido -> nada (default seguro, evita corrida).
+        // Pull pending commands, mark them as sent, and return them to the relay.
+        // Scope by X-Relay-Id so each control server pulls only its own room queue.
+        // An invalid relay ID returns nothing, which is the safe default.
         public static List<ComandoFila> Fila(string relayId)
         {
             using (var c = Db.Open())
@@ -61,7 +61,7 @@ namespace Monitoria.Web.Data
                     new { rid = relayId }).ToList();
         }
 
-        // O relay confirma a execução. Em executado, reflete o estado de energia da máquina.
+        // The relay acknowledges execution and updates the reflected power state.
         public static void Ack(long id, string status, string resultadoJson)
         {
             using (var c = Db.Open())

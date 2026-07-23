@@ -1,4 +1,4 @@
-// Chat em tempo real (SignalR). Envio por REST (persiste); recebimento por SignalR.
+// Real-time chat: REST persists outgoing messages and SignalR delivers incoming messages.
 function initChat(opts) {
     var chamadoId = opts.chamadoId, meuPapel = opts.meuPapel, meuNome = opts.meuNome, sendUrl = opts.sendUrl;
     var $msgs = $('#chat-msgs');

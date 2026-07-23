@@ -4,9 +4,9 @@ provider "aws" {
 
   default_tags {
     tags = {
-      projeto    = "monitoria-fiap"
-      ambiente   = "hackathon"
-      gerenciado = "terraform"
+      project     = "fiap-monitor"
+      environment = "hackathon"
+      managed_by  = "terraform"
     }
   }
 }

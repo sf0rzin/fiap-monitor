@@ -40,9 +40,9 @@ namespace Monitoria.Web.Data
                 string codigo = (string)novo.codigo;
                 c.Execute("INSERT INTO conversa (chamado_id) VALUES (@id)", new { id });
                 c.Execute("INSERT INTO chamado_evento (chamado_id, tipo, ator_nome) VALUES (@id, 'aberto', @nome)", new { id, nome });
-                // mensagem de boas-vindas — o aluno já abre o chat com um retorno
+                // Seed the chat with an immediate acknowledgement for the student.
                 c.Execute(@"INSERT INTO mensagem_chat (conversa_id, autor_nome, autor_papel, corpo)
-                            SELECT cv.id, 'Sistema', 'sistema', 'Recebemos seu chamado! Você está na fila e um monitor já vai te atender por aqui.'
+                            SELECT cv.id, 'System', 'sistema', 'We received your request. You are in the queue and a monitor will reply here shortly.'
                             FROM conversa cv WHERE cv.chamado_id = @id", new { id });
                 return new ChamadoCriado { Id = id, Codigo = codigo };
             }
@@ -59,7 +59,7 @@ namespace Monitoria.Web.Data
                              ch.aberto_em", new { andar = andarNumero }).ToList();
         }
 
-        // Chamados encaminhados ao Suporte — de TODOS os andares.
+        // Requests escalated to IT support across all floors.
         public static List<ChamadoItem> FilaSuporte()
         {
             using (var c = Db.Open())

@@ -1,23 +1,21 @@
 /// <reference path="http://code.jquery.com/jquery-1.9.1.js" />
 
-// Tempo para recriar a sessão em segundos - 3 minutos, nesse caso
-// se o tempo for menor ou igual ao valor dessa variável
-// e o usuário estiver navegando na página, a sessão será recriada.
+// Renew the session when the remaining time reaches this threshold and the user is active.
 var tempoParaRecriar = 180;
-var tempoSessao = 3600;   // Tempo da sessão em segundos - 60 minutos
+var tempoSessao = 3600;   // Session duration in seconds.
 var tempoAtual = tempoSessao;
-var intervaloManterSessao = 60; // Intervalo em segundos para tentar manter a sessão quando próxima do vencimento
+var intervaloManterSessao = 60; // Minimum interval between keep-alive attempts.
 var ultimoKeepAlive = 0;
 var acessos;
 var telaBloqueada = false;
 var spinner = $("<i class='fa fa-circle-o-notch fa-spin'></i>");
 var seta = $("<i class='fa fa-arrow-right text-muted'></i>");
 
-// [FIX] Variável para detecção de sleep/hibernação do PC
+// Sleep and hibernation detection.
 var ultimoTick = new Date().getTime();
-var TOLERANCIA_SLEEP_MS = 3000; // 3 segundos de tolerância
+var TOLERANCIA_SLEEP_MS = 3000; // Three-second tolerance.
 
-// Atualiza o relógio exibido na tela de bloqueio.
+// Update the clock displayed on the lock screen.
 var atualizarHora = function () {
     var today = new Date();
     var h = today.getHours();
@@ -30,7 +28,7 @@ var atualizarHora = function () {
     $('#time').html(h + ":" + m + ":" + s);
 }
 
-// Formata valores menores que 10 com zero à esquerda.
+// Add a leading zero to values below ten.
 var checkTime = function (i) {
     if (i < 10) {
         i = "0" + i;
@@ -44,7 +42,7 @@ $(document).ready(function () {
     bindTimeout();
 });
 
-// Retorna se houve autorização temporária para remover a tela de bloqueio.
+// Return whether temporary authorization allows the lock screen to close.
 var autorizado = function () {
     if (localStorage.getItem("autorizado") === null) {
         localStorage.setItem("autorizado", false);
@@ -53,7 +51,7 @@ var autorizado = function () {
     return JSON.parse(localStorage.getItem("autorizado"));
 }
 
-// Define autorização temporária após login bem-sucedido na tela de bloqueio.
+// Grant temporary authorization after a successful lock-screen login.
 var autorizar = function () {
     localStorage.setItem("autorizado", true);
 
@@ -62,7 +60,7 @@ var autorizar = function () {
     }, 5000);
 }
 
-// Incrementa contador de atividade compartilhado entre abas e atualiza tempo restante.
+// Increment cross-tab activity and update the remaining time.
 var adicionarAcesso = function (tempoRestante) {
     acessos = localStorage.getItem("acessos");
 
@@ -76,18 +74,17 @@ var adicionarAcesso = function (tempoRestante) {
     localStorage.setItem("tempo", tempoRestante);
 }
 
-// [FIX] Agenda a próxima verificação detectando sleep/hibernação pelo delta de tempo.
+// Schedule the next check and detect sleep through the elapsed-time delta.
 var bindTimeout = function () {
     setTimeout(function () {
         var agora = new Date().getTime();
         var delta = agora - ultimoTick;
 
-        // Se o delta for muito maior que 1s, o PC estava em sleep/hibernação.
-        // Ressincroniza o tempo pelo localStorage ao invés de continuar contando do ponto errado.
+        // A large delta indicates sleep or hibernation; resynchronize from localStorage.
         if (delta > (1000 + TOLERANCIA_SLEEP_MS)) {
-            console.log("Sleep/hibernação detectado. Ressincronizando sessão...");
+            console.log("Sleep or hibernation detected. Resynchronizing session...");
             tempoAtual = pegarNovoTempoSessao();
-            ultimoKeepAlive = 0; // força keepalive imediato na próxima verificação
+            ultimoKeepAlive = 0; // Force keep-alive on the next check.
         }
 
         ultimoTick = agora;
@@ -95,13 +92,13 @@ var bindTimeout = function () {
     }, 1000);
 }
 
-// Lê o tempo de sessão salvo no localStorage com fallback para o valor padrão.
+// Read the session time from localStorage with a default fallback.
 var pegarNovoTempoSessao = function () {
     var tempo = parseInt(localStorage.getItem("tempo"), 10);
     return isNaN(tempo) ? tempoSessao : tempo;
 }
 
-// Realiza keep-alive do servidor quando próximo de expirar, com limitação de intervalo.
+// Keep the server session alive near expiry with interval throttling.
 var manterSessaoSeNecessario = function () {
     if (tempoAtual <= tempoParaRecriar && !telaBloqueada) {
         var agora = new Date().getTime();
@@ -114,8 +111,7 @@ var manterSessaoSeNecessario = function () {
     }
 }
 
-// [FIX] Controla contagem regressiva, sincronização entre abas e bloqueio ao expirar.
-// Corrige dessincronismo: salva tempo a cada tick e valida aba líder antes de matar sessão.
+// Control the countdown, cross-tab synchronization, and expiry lock.
 var verificaTempo = function () {
     var acessosAtual = parseInt(localStorage.getItem("acessos"), 10);
 
@@ -142,13 +138,11 @@ var verificaTempo = function () {
         if (!telaBloqueada) {
             --tempoAtual;
 
-            // [FIX] Persiste o tempo restante a cada tick para todas as abas ficarem sincronizadas
+            // Persist the remaining time on every tick to keep tabs synchronized.
             localStorage.setItem("tempo", tempoAtual);
 
             if (tempoAtual == 0) {
-                // [FIX] Valida se esta é a aba "líder" antes de matar a sessão.
-                // Evita que uma aba em background dispare matarSessao() indevidamente
-                // quando outra aba já renovou o tempo no localStorage.
+                // Only the leader tab may expire the session after checking shared state.
                 var acessosLS = parseInt(localStorage.getItem("acessos"), 10);
                 if (acessosLS == acessos) {
                     try {
@@ -172,7 +166,7 @@ var verificaTempo = function () {
     bindTimeout();
 }
 
-// Encerra a sessão no servidor e guarda dados necessários para novo login na tela bloqueada.
+// End the server session and retain data required by the lock-screen login.
 var matarSessao = function () {
     AjaxPadrao("/Intranet/MatarSessao",
         'POST',
@@ -187,7 +181,7 @@ var matarSessao = function () {
     );
 }
 
-// Exibe mensagem de erro temporária na tela de bloqueio.
+// Display a temporary lock-screen error.
 var mostrarErro = function (texto) {
     $("#esqueci-senha p").text(texto);
     if (!$("#esqueci-senha").is(":visible")) {
@@ -196,14 +190,14 @@ var mostrarErro = function (texto) {
     }
 }
 
-// Troca o ícone do botão de login (seta/spinner).
+// Toggle the login button icon between arrow and spinner.
 var trocarIconeBotao = function (icone) {
     $("#btn-login-lockscreen").html(icone);
 }
 
 $("#btn-login-lockscreen").click(function () {
     if ($("[name='obLoginModel.Senha']").val().trim() == "") {
-        mostrarErro("Você não digitou sua senha.");
+        mostrarErro("Enter your password.");
     }
     else {
         $(this).prop("disabled", true);
@@ -225,7 +219,7 @@ $("#btn-login-lockscreen").click(function () {
                 $("#btn-login-lockscreen").prop("disabled", false);
             },
             function (erro) {
-                mostrarErro("Não foi possível efetuar o logon. Tente novamente mais tarde.");
+                mostrarErro("Could not sign in. Try again later.");
                 trocarIconeBotao(seta);
                 $("#btn-login-lockscreen").prop("disabled", false);
             }
@@ -233,7 +227,7 @@ $("#btn-login-lockscreen").click(function () {
     }
 });
 
-// Mostra a tela de bloqueio e impede rolagem da página principal.
+// Show the lock screen and prevent the main page from scrolling.
 var mostrarTelaBloqueio = function () {
     telaBloqueada = true;
     adicionarAcesso(1);
@@ -263,7 +257,7 @@ var mostrarTelaBloqueio = function () {
     $(window).triggerHandler("resize");
 }
 
-// Remove a tela de bloqueio e reinicia o tempo de sessão no cliente.
+// Remove the lock screen and reset the client-side session timer.
 var removeLockScreen = function () {
     $("#lockscreen").animate({
         height: 0,
@@ -285,13 +279,13 @@ $(window).resize(function () {
     $("#campos-lockscreen").css("top", $("#lockscreen").height() / 2 - $("#campos-lockscreen").height() / 2);
 });
 
-// Limpa o campo de senha e reposiciona foco para nova tentativa.
+// Clear the password field and restore focus for another attempt.
 var limparCampoSenha = function () {
     $("[name='obLoginModel.Senha']").val("");
     $("[name='obLoginModel.Senha']").focus();
 }
 
-// Trata o retorno do endpoint de confirmação de login da tela bloqueada.
+// Handle the lock-screen login confirmation response.
 var loginCorreto = function (data) {
     var resposta = data.Resultado;
 
@@ -344,7 +338,7 @@ $("#menu-bloquear").click(function () {
     adicionarAcesso(1);
 });
 
-// Chama endpoint de keep-alive para estender a sessão no servidor.
+// Call the keep-alive endpoint to extend the server session.
 var manterSessao = function () {
     AjaxPadrao(
         "/Intranet/ManterSessao",
@@ -359,9 +353,7 @@ $('*').bind('mousemove click mouseup mousedown keydown keypress keyup submit cha
     manterSessaoSeNecessario();
 });
 
-// [FIX] Ao voltar de aba inativa ou sleep, força ressincronização imediata.
-// Reseta ultimoKeepAlive para garantir que o keepalive seja disparado
-// e relê o tempo do localStorage para evitar contagem defasada.
+// Resynchronize immediately after returning from an inactive tab or sleep.
 $(document).on('visibilitychange', function () {
     if (!document.hidden) {
         ultimoKeepAlive = 0;

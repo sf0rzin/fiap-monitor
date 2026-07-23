@@ -1,6 +1,6 @@
-// login.mjs — abre um navegador real para o Anthony logar manualmente (Entra/SSO).
-// A sessão é salva quando ELE sinaliza criando um arquivo "feito.txt" na área de trabalho
-// (à prova de bala: foge de detecção por HSTS/cookie/campo-de-senha — o humano confirma).
+// Opens a real browser for interactive Entra ID and MFA authentication.
+// The operator confirms success by creating done.txt on the desktop. This avoids
+// unreliable detection based on cookies, password fields, or redirects.
 import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
@@ -8,65 +8,71 @@ import { BASE_URL, STATE_FILE } from './config.mjs';
 
 const home = process.env.USERPROFILE || process.env.HOME || '.';
 const watch = [
-  path.join(home, 'Desktop', 'feito.txt'),
-  path.join(home, 'OneDrive', 'Desktop', 'feito.txt'),
-  path.join(process.cwd(), 'feito.txt'),
+  path.join(home, 'Desktop', 'done.txt'),
+  path.join(home, 'OneDrive', 'Desktop', 'done.txt'),
+  path.join(process.cwd(), 'done.txt'),
 ];
 try {
-  for (const d of fs.readdirSync(home)) {
-    if (/^OneDrive/i.test(d)) watch.push(path.join(home, d, 'Desktop', 'feito.txt'));
+  for (const directory of fs.readdirSync(home)) {
+    if (/^OneDrive/i.test(directory)) watch.push(path.join(home, directory, 'Desktop', 'done.txt'));
   }
-} catch { /* ok */ }
+} catch { /* Optional OneDrive discovery. */ }
 const watchPaths = [...new Set(watch)];
 
-console.log('\n[clone] Abrindo navegador. FAÇA O LOGIN normalmente (Entra/Microsoft).');
-console.log('[clone] >>> Quando estiver REALMENTE vendo o intranet autenticado (o dashboard, em https),');
-console.log('[clone] >>> crie um arquivo vazio chamado "feito.txt". Vou vigiar estes caminhos:');
-watchPaths.forEach((p) => console.log('     - ' + p));
-console.log('[clone] Dica: se o navegador travar num "http://intranet...", troque pra "https://" na barra e recarregue.');
-console.log('[clone] Assim que o "feito.txt" aparecer, eu salvo a sessão e fecho.\n');
+console.log('\n[capture] Opening the browser. Sign in normally through Entra ID and Microsoft.');
+console.log('[capture] When the authenticated intranet dashboard is visible over HTTPS,');
+console.log('[capture] create an empty file named done.txt. Watching:');
+watchPaths.forEach((filePath) => console.log('     - ' + filePath));
+console.log('[capture] If the browser stops at an http:// intranet URL, switch it to https:// and reload.');
+console.log('[capture] The session will be saved and the browser closed after done.txt appears.\n');
 
 const browser = await chromium.launch({ headless: false });
 const context = await browser.newContext({ viewport: { width: 1366, height: 850 } });
 const page = await context.newPage();
 
 let closed = false;
-const mark = () => { closed = true; };
-page.on('close', mark);
-context.on('close', mark);
-browser.on('disconnected', mark);
+const markClosed = () => { closed = true; };
+page.on('close', markClosed);
+context.on('close', markClosed);
+browser.on('disconnected', markClosed);
 
 await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' }).catch(() => {});
 
-const signal = () => watchPaths.find((p) => { try { return fs.existsSync(p); } catch { return false; } });
+const signal = () => watchPaths.find((filePath) => {
+  try { return fs.existsSync(filePath); } catch { return false; }
+});
 
-const DEADLINE = Date.now() + 20 * 60 * 1000; // 20 minutos
+const DEADLINE = Date.now() + 20 * 60 * 1000;
 let saved = false;
 
 while (Date.now() < DEADLINE && !saved && !closed) {
-  await new Promise((r) => setTimeout(r, 1500));
+  await new Promise((resolve) => setTimeout(resolve, 1500));
   if (closed) break;
 
   const hit = signal();
   if (!hit) continue;
 
   let url = '';
-  try { url = page.url(); } catch { /* página em transição */ }
+  try { url = page.url(); } catch { /* The page may be navigating. */ }
   try {
     await context.storageState({ path: STATE_FILE });
     const cookies = await context.cookies(BASE_URL).catch(() => []);
     saved = true;
-    console.log(`\n[clone] ✅ SESSÃO SALVA (sinal em: ${hit}).`);
-    console.log(`[clone] 📊 Cookies do intranet capturados: ${cookies.length}  |  nomes: [${cookies.map((c) => c.name).join(', ')}]`);
-    console.log(`[clone] 📍 URL atual no navegador: ${url}`);
-  } catch (e) {
-    console.log('[clone] ⚠️ erro ao salvar: ' + String(e && e.message));
+    console.log(`\n[capture] Session saved after signal: ${hit}`);
+    console.log(`[capture] Captured intranet cookies: ${cookies.length}; names: [${cookies.map((cookie) => cookie.name).join(', ')}]`);
+    console.log(`[capture] Current browser URL: ${url}`);
+  } catch (error) {
+    console.log('[capture] Could not save the session: ' + String(error && error.message));
   }
-  for (const p of watchPaths) { try { fs.unlinkSync(p); } catch { /* ok */ } } // limpa o sinal
+  for (const filePath of watchPaths) {
+    try { fs.unlinkSync(filePath); } catch { /* The signal is optional in each path. */ }
+  }
 }
 
 if (!saved) {
-  console.log(closed ? '\n[clone] Janela fechada antes do sinal "feito.txt".' : '\n[clone] Tempo esgotado sem "feito.txt".');
+  console.log(closed
+    ? '\n[capture] The browser closed before done.txt appeared.'
+    : '\n[capture] Timed out before done.txt appeared.');
 }
-try { await browser.close(); } catch { /* já fechado */ }
+try { await browser.close(); } catch { /* Already closed. */ }
 process.exit(saved ? 0 : 1);

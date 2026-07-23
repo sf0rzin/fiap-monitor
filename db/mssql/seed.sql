@@ -1,9 +1,9 @@
--- seed.sql (SQL Server) — estado inicial determinístico (porte do seed Postgres).
+-- Deterministic SQL Server seed ported from the PostgreSQL prototype.
 
 INSERT INTO usuario (id, email, nome, ra) VALUES
-  ('00000000-0000-0000-0000-000000000001', 'monitor.andar2@fiap.com.br', 'Monitor do 2º Andar', NULL),
-  ('00000000-0000-0000-0000-000000000002', 'coordenador@fiap.com.br',    'Coordenador da Monitoria', NULL),
-  ('00000000-0000-0000-0000-000000000003', 'aluno.demo@fiap.com.br',     'Aluno Demonstração', 'RM550000');
+  ('00000000-0000-0000-0000-000000000001', 'monitor.floor2@fiap.com.br', 'Floor 2 Monitor', NULL),
+  ('00000000-0000-0000-0000-000000000002', 'coordinator@fiap.com.br',    'Monitoring Coordinator', NULL),
+  ('00000000-0000-0000-0000-000000000003', 'student.demo@fiap.com.br',   'Demo Student', 'RM550000');
 
 INSERT INTO usuario_papel (usuario_id, papel) VALUES
   ('00000000-0000-0000-0000-000000000001', 'monitor'),
@@ -41,24 +41,24 @@ INSERT INTO inventario_componente (maquina_id, tipo, identificador, esperado, pr
   ('00000000-0000-0000-0000-000000000101', 'gpu',   'IGPU-INTEL-UHD',    1, 1, SYSUTCDATETIME());
 
 INSERT INTO categoria_problema (nome, prioridade_padrao, resolve_remoto) VALUES
-  ('Esqueci a senha',            'alta',  1),
-  ('Conta bloqueada',            'alta',  1),
-  ('Computador não liga',        'media', 1),
-  ('Sem acesso à internet',      'media', 1),
-  ('Ar-condicionado',            'baixa', 1),
-  ('Projetor / TV',              'media', 0),
-  ('Periférico (mouse/teclado)', 'baixa', 0),
-  ('Outro',                      'media', 1);
+  ('Forgotten password',         'alta',  1),
+  ('Account locked',             'alta',  1),
+  ('Computer will not turn on',  'media', 1),
+  ('No internet access',         'media', 1),
+  ('Air conditioning',           'baixa', 1),
+  ('Projector / TV',             'media', 0),
+  ('Peripheral device',          'baixa', 0),
+  ('Other',                      'media', 1);
 
 INSERT INTO allowlist_rede (cidr, prefixo, descricao) VALUES
-  ('10.3.0.0/16', '10.3.', 'Salas FIAP (rede isolada)'),
-  ('10.0.0.0/16', '10.0.', 'VPC de infra (demo AWS)');
+  ('10.3.0.0/16', '10.3.', 'FIAP labs (isolated network)'),
+  ('10.0.0.0/16', '10.0.', 'Infrastructure VPC (AWS demo)');
 
 INSERT INTO chamado (codigo, solicitante_id, solicitante_nome, sala_id, categoria_id, titulo, descricao, prioridade, status)
-VALUES ('CHM-DEMO-0001', '00000000-0000-0000-0000-000000000003', 'Aluno Demonstração', 201,
-        (SELECT id FROM categoria_problema WHERE nome = 'Esqueci a senha'),
-        'Esqueci minha senha', 'Não consigo logar no computador da sala 201.', 'alta', 'aberto');
+VALUES ('CHM-DEMO-0001', '00000000-0000-0000-0000-000000000003', 'Demo Student', 201,
+        (SELECT id FROM categoria_problema WHERE nome = 'Forgotten password'),
+        'Forgotten password', 'I cannot sign in to the computer in room 201.', 'alta', 'aberto');
 INSERT INTO conversa (chamado_id) VALUES ((SELECT id FROM chamado WHERE codigo = 'CHM-DEMO-0001'));
 INSERT INTO chamado_evento (chamado_id, tipo, ator_id, ator_nome)
 VALUES ((SELECT id FROM chamado WHERE codigo = 'CHM-DEMO-0001'), 'aberto',
-        '00000000-0000-0000-0000-000000000003', 'Aluno Demonstração');
+        '00000000-0000-0000-0000-000000000003', 'Demo Student');

@@ -1,4 +1,4 @@
-# Role das EC2: SSM (acesso/deploy sem chave) + leitura do bucket de artefatos.
+# EC2 role for keyless SSM access, deployment, and artifact-bucket reads.
 resource "aws_iam_role" "ec2" {
   name = "${var.projeto}-ec2-role"
   assume_role_policy = jsonencode({
@@ -12,7 +12,7 @@ resource "aws_iam_role" "ec2" {
   tags = { Name = "${var.projeto}-ec2-role" }
 }
 
-# SSM Session Manager + run-command (deploy do app sem abrir RDP).
+# SSM Session Manager and Run Command deploy the application without opening RDP.
 resource "aws_iam_role_policy_attachment" "ssm" {
   role       = aws_iam_role.ec2.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"

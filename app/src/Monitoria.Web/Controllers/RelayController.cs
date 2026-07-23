@@ -7,24 +7,24 @@ using Newtonsoft.Json.Linq;
 
 namespace Monitoria.Web.Controllers
 {
-    // Fila outbound do back para o SERVIDOR-RELAY (pull-only).
-    // O monitor nunca fala aqui; só o relay, autenticado por segredo compartilhado (mTLS em prod).
+    // Pull-only outbound queue for the control relay. Browsers never call these endpoints;
+    // only a relay authenticated by the shared secret does so. Production should use mTLS.
     public class RelayController : Controller
     {
-        // O relay PUXA os comandos pendentes (marca como enviado).
+        // Pull pending commands and mark them as sent.
         [HttpGet]
         public ActionResult Fila()
         {
-            if (!RelayAutorizado()) return new HttpStatusCodeResult(401, "relay nao autorizado");
-            var relayId = Request.Headers["X-Relay-Id"]; // cada relay puxa só a fila da sua sala
+            if (!RelayAutorizado()) return new HttpStatusCodeResult(401, "unauthorized relay");
+            var relayId = Request.Headers["X-Relay-Id"]; // Each relay pulls only its room queue.
             return Json(ComandoRepo.Fila(relayId), JsonRequestBehavior.AllowGet);
         }
 
-        // O relay confirma a execução.
+        // Acknowledge command execution.
         [HttpPost]
         public ActionResult Ack()
         {
-            if (!RelayAutorizado()) return new HttpStatusCodeResult(401, "relay nao autorizado");
+            if (!RelayAutorizado()) return new HttpStatusCodeResult(401, "unauthorized relay");
 
             string raw;
             Request.InputStream.Position = 0;

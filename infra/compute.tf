@@ -1,4 +1,4 @@
-# Key pair gerada localmente; a chave privada fica em infra/ (gitignored) p/ RDP/SSH.
+# Locally generated key pair. The private key remains in the ignored infra directory.
 resource "tls_private_key" "main" {
   algorithm = "RSA"
   rsa_bits  = 4096
@@ -15,7 +15,7 @@ resource "local_sensitive_file" "private_key" {
   file_permission = "0600"
 }
 
-# AMIs mais recentes (parâmetros públicos do SSM).
+# Latest AMIs from public SSM parameters.
 data "aws_ssm_parameter" "windows" {
   name = "/aws/service/ami-windows-latest/Windows_Server-2022-English-Full-Base"
 }
@@ -24,7 +24,7 @@ data "aws_ssm_parameter" "linux" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
-# ---------- EC2 Linux: Postgres + relay (alcança as salas) + fake-PC ----------
+# ---------- Linux EC2: PostgreSQL, relay, and demo PC support ----------
 resource "aws_instance" "db" {
   ami                    = data.aws_ssm_parameter.linux.value
   instance_type          = "t3.small"
@@ -44,11 +44,11 @@ resource "aws_instance" "db" {
   }
   tags = { Name = "${var.projeto}-db" }
 
-  # garante que os SQLs já estão no S3 quando o boot rodar
+  # Ensure database scripts are available in S3 before bootstrap begins.
   depends_on = [aws_s3_object.db_init, aws_s3_object.db_seed]
 }
 
-# ---------- EC2 Windows: IIS + app .NET Framework ----------
+# ---------- Windows EC2: IIS and .NET Framework application ----------
 resource "aws_instance" "web" {
   ami                    = data.aws_ssm_parameter.windows.value
   instance_type          = "t3.small"
@@ -77,8 +77,8 @@ resource "aws_eip" "web" {
   tags     = { Name = "${var.projeto}-web-eip" }
 }
 
-# ---------- Fake-PC numa SALA isolada (prova de isolamento) ----------
-# Só o relay alcança; sem IP público, subnet sem rota p/ internet. Responde HTTP simulando um PC.
+# ---------- Demo PC in an isolated lab ----------
+# Only the relay can reach it. The subnet has no public IP or internet route.
 resource "aws_instance" "sala_pc" {
   ami                    = data.aws_ssm_parameter.linux.value
   instance_type          = "t3.micro"
@@ -87,7 +87,7 @@ resource "aws_instance" "sala_pc" {
   vpc_security_group_ids = [aws_security_group.sala.id]
   key_name               = aws_key_pair.main.key_name
 
-  # Subnet isolada (sem internet): HTTP server (prova de isolamento) + agente de health (posta pro back).
+  # The isolated subnet runs an HTTP probe and a health agent that reports to the backend.
   user_data                   = templatefile("${path.module}/userdata/fakepc-bootstrap.sh", { web_private_ip = aws_instance.web.private_ip })
   user_data_replace_on_change = true
 

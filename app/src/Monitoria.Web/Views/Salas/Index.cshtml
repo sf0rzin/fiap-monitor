@@ -1,30 +1,30 @@
 @model IEnumerable<Monitoria.Web.Models.Sala>
-@{ ViewBag.Title = "Salas e Equipamentos"; }
+@{ ViewBag.Title = "Labs and equipment"; }
 
-<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-hdd"></span> Salas e Equipamentos</h1>
+<h1 style="margin-bottom:5px"><span class="glyphicon glyphicon-hdd"></span> Labs and equipment</h1>
 
 <div class="bloco">
-    <h2>Salas do andar @ViewBag.Andar <small class="mon-muted">&mdash; @ViewBag.Monitor</small></h2>
+    <h2>Rooms on floor @ViewBag.Andar <small class="mon-muted">&mdash; @ViewBag.Monitor</small></h2>
     <div class="table-responsive">
     <table class="table table-striped">
         <thead>
-            <tr><th>Sala</th><th>Rede</th><th>Professor</th><th>Online</th><th>Alertas</th><th></th></tr>
+            <tr><th>Room</th><th>Network</th><th>Teacher computer</th><th>Online</th><th>Alerts</th><th></th></tr>
         </thead>
         <tbody>
         @foreach (var s in Model)
         {
             <tr>
-                <td><b>Sala @s.Numero</b></td>
+                <td><b>Room @s.Numero</b></td>
                 <td class="mon-host">@s.NetblockCidr</td>
                 <td class="mon-host">@s.IpProfessor</td>
                 <td>@s.QtdOnline / @s.QtdMaquinas</td>
                 <td>@if (s.QtdAlertas > 0) { <span class="mon-alert">@s.QtdAlertas</span> } else { <span class="mon-muted">—</span> }</td>
-                <td><a class="btn btn-padrao" href="@Url.Action("Detalhe", "Salas", new { id = s.Numero })">Abrir</a></td>
+                <td><a class="btn btn-padrao" href="@Url.Action("Detalhe", "Salas", new { id = s.Numero })">Open</a></td>
             </tr>
         }
         @if (!Model.Any())
         {
-            <tr><td colspan="6" class="mon-muted">Nenhuma sala atribuída ao seu andar.</td></tr>
+            <tr><td colspan="6" class="mon-muted">No rooms are assigned to your floor.</td></tr>
         }
         </tbody>
     </table>

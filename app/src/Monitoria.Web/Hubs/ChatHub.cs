@@ -2,8 +2,8 @@ using Microsoft.AspNet.SignalR;
 
 namespace Monitoria.Web.Hubs
 {
-    // Chat em tempo real do atendimento. O ENVIO é por REST (persiste + idempotência);
-    // o SignalR só PROPAGA para o grupo do chamado (monitor + aluno).
+    // REST persists chat messages and enforces idempotency; SignalR only broadcasts
+    // committed messages to the request group.
     public class ChatHub : Hub
     {
         public void Entrar(long chamadoId)
@@ -16,14 +16,14 @@ namespace Monitoria.Web.Hubs
             return "chamado-" + chamadoId;
         }
 
-        // Chamado pelos controllers após persistir a mensagem.
+        // Controllers call this method only after persistence succeeds.
         public static void Propagar(long chamadoId, object mensagem)
         {
             GlobalHost.ConnectionManager.GetHubContext<ChatHub>()
                 .Clients.Group(Grupo(chamadoId)).novaMensagem(mensagem);
         }
 
-        // Avisa os dois lados que o chamado foi encerrado (fecha o chat do aluno em tempo real).
+        // Notify both participants that the support session has closed.
         public static void Encerrar(long chamadoId)
         {
             GlobalHost.ConnectionManager.GetHubContext<ChatHub>()

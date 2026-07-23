@@ -1,18 +1,18 @@
 namespace Monitoria.SalaControl
 {
-    // Contrato compartilhado entre o intranet (net48) e o worker (net8). POCOs puros,
-    // sem atributos de serialização (o worker mapeia os nomes JSON via naming policy).
+    // Shared contract between the net48 intranet and the net8 worker. These are plain
+    // POCOs; the worker maps JSON names through its naming policy.
 
-    /// <summary>Um PC-alvo da sala (config estática: identidade na rede).</summary>
+    /// <summary>A room computer target with static network identity.</summary>
     public sealed class PcAlvo
     {
         public string Ip { get; set; }
         public string Hostname { get; set; }
         public string Mac { get; set; }
-        public string Papel { get; set; } // professor | aluno
+        public string Papel { get; set; } // Existing contract values: professor | aluno
     }
 
-    /// <summary>Componente de inventário (alvo da detecção de furto).</summary>
+    /// <summary>An inventory component used by theft detection.</summary>
     public sealed class Componente
     {
         public string Tipo { get; set; }
@@ -20,8 +20,8 @@ namespace Monitoria.SalaControl
     }
 
     /// <summary>
-    /// Payload de saúde. Os nomes JSON (ip, cpu_pct, ...) saem do snake_case das
-    /// propriedades via JsonNamingPolicy no worker — batendo com o HealthController.
+    /// Computer health payload. The worker's JsonNamingPolicy maps properties to the
+    /// snake_case names expected by HealthController.
     /// </summary>
     public sealed class SaudePc
     {
@@ -40,7 +40,7 @@ namespace Monitoria.SalaControl
         public Componente[] Componentes { get; set; }
     }
 
-    /// <summary>Comando puxado da fila do back (/Relay/Fila).</summary>
+    /// <summary>A command pulled from the back-end queue at /Relay/Fila.</summary>
     public sealed class ComandoRelay
     {
         public long Id { get; set; }

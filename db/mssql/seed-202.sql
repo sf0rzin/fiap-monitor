@@ -1,4 +1,4 @@
--- seed-202.sql (SQL Server) — sala 202 Windows (agentless). Aditivo e idempotente.
+-- Agentless Windows lab 202 seed for SQL Server. Additive and idempotent.
 
 IF NOT EXISTS (SELECT 1 FROM sala WHERE id = 202)
   INSERT INTO sala (id, numero, andar_id, netblock_cidr, ip_professor)

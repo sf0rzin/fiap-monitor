@@ -975,7 +975,7 @@ thead {
   color: #ea0562;
 }
 
-/* Relatorio */
+/* Report */
 .table.relatorio {
   font-size: 11px;
   border: 1px solid #ddd;
@@ -8290,7 +8290,7 @@ a:hover.tooltips span {
   }
 }
 /*
-    PAGINA ALTERAR SENHA
+    CHANGE PASSWORD PAGE
     ----------------------------
 */
 body#section-alterar-senha {
@@ -9171,7 +9171,7 @@ body#section-login {
   background: transparent;
 }
 .lockscreen {
-  /* Relógio digital gerado dinamicamente aqui */
+  /* Dynamically generated digital clock. */
 }
 .lockscreen .headline {
   color: #fff;
@@ -9182,7 +9182,7 @@ body#section-login {
   font-size: 90px;
 }
 .lockscreen {
-  /* Usuario */
+  /* User */
 }
 .lockscreen .lockscreen-name {
   text-align: center;
@@ -9203,7 +9203,7 @@ body#section-login {
   clear: both;
   margin: 10px auto;
   width: 290px;
-  /* Imagem do usuário */
+  /* User image. */
 }
 .lockscreen-item > .lockscreen-image {
   position: absolute;
@@ -9226,7 +9226,7 @@ body#section-login {
   border-radius: 50%;
 }
 .lockscreen-item {
-  /*  Contém a entrada da senha e do botão de login */
+  /* Password input and login button. */
 }
 .lockscreen-item > .lockscreen-credentials {
   margin-left: 80px;
@@ -9239,7 +9239,7 @@ body#section-login {
   border: 0;
 }
 
-/* Logar com outro usuario */
+/* Sign in as another user */
 .lockscreen-link {
   margin-top: 60px;
   text-align: center;
@@ -9374,7 +9374,7 @@ ul.chat-contatos li:hover {
 }
 
 /*
-    Page: Erro
+    Page: Error
 -------------------------
 */
 .erro .box.box-erro {
@@ -10211,7 +10211,7 @@ table.fc-border-separate {
 }
 
 /*
-    Page: Perfil do usuario
+    Page: User profile
 ----------------------------
 */
 #selecionar-img {
@@ -10265,11 +10265,11 @@ table.fc-border-separate {
 }
 
 /*
-    Plugin: Notificação | Avisos | Alertas
+    Notification, notice, and alert plugin
 --------------------------------------------
 */
 /*
-    Notificação
+    Notification
 ----------------------------
 */
 .ns-close {
@@ -11548,7 +11548,7 @@ input[type=search] { /* reset normalize */
 }
 
 /*
-Componente: Timeline
+Component: Timeline
 --------------------
 */
 .titulo-protocolo span {

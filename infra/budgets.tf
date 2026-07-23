@@ -1,4 +1,4 @@
-# Cost-guard: orçamento mensal com alertas. (O stop automático às 22h entra junto com as EC2.)
+# Monthly cost guard with alerts. Scheduled EC2 shutdown provides an additional safeguard.
 resource "aws_budgets_budget" "mensal" {
   name         = "${var.projeto}-mensal"
   budget_type  = "COST"

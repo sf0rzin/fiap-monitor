@@ -1,20 +1,19 @@
 # ============================================================================
-# SALA 202 — RÉPLICA FIEL: 3 PCs WINDOWS (1 prof + 2 alunos), AGENTLESS.
+# LAB 202 — HIGH-FIDELITY, AGENTLESS MODEL: 3 WINDOWS PCS (1 instructor + 2 students).
 #
-# Um SERVIDOR DE CONTROLE Windows (único nó que alcança a sala) roda o .NET
-# worker, que:
-#   - lê SAÚDE de cada PC via WinRM/CIM nativo (nada instalado nos PCs);
-#   - DESLIGA via WinRM (shutdown real do SO -> instância para);
-#   - LIGA via API de energia da AWS (StartInstances) — simula o WoL fielmente,
-#     já que a AWS não propaga magic packet (sem L2/broadcast entre EC2s).
+# A Windows control server is the only node that can reach the lab. Its .NET worker:
+#   - reads PC health through native WinRM/CIM with no installed agent;
+#   - shuts down PCs through WinRM, stopping the operating system and instance;
+#   - starts PCs through the AWS StartInstances API, faithfully modeling WoL because
+#     AWS does not forward layer-2 magic packets between EC2 instances.
 #
-# Aditivo: NÃO toca na sala 201 (Linux) — fica de rede de segurança.
+# Lab 201 remains unchanged as a Linux fallback environment.
 # ============================================================================
 
-# ---------- Senha de admin local dos PCs (DEMO: workgroup; PROD: AD/gMSA) ----------
+# ---------- Local PC administrator password (demo: workgroup; production: AD/gMSA) ----------
 resource "random_password" "win_pc_admin" {
   length  = 20
-  special = false # alfanumérico: zero dor de escaping no WinRM/CIM
+  special = false # Alphanumeric values avoid WinRM/CIM escaping issues.
 }
 
 resource "aws_ssm_parameter" "win_pc_admin_pw" {
@@ -24,22 +23,22 @@ resource "aws_ssm_parameter" "win_pc_admin_pw" {
   tags  = { Name = "${var.projeto}-winpc-admin-pw" }
 }
 
-# ---------- SG do servidor de controle ----------
-# Sem inbound da internet (só RDP admin). Egress liberado: alcança web/db, a sala e a API AWS.
+# ---------- Control server security group ----------
+# No public inbound traffic except administrator RDP. Outbound access reaches the app, lab, and AWS API.
 resource "aws_security_group" "control" {
   name        = "${var.projeto}-sg-control"
-  description = "Servidor de controle: WinRM na sala, HTTP no web, API AWS. So o controle alcanca a sala 202."
+  description = "Control server: lab WinRM, web HTTP, and AWS API access; the only node that reaches lab 202"
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description = "RDP admin (restrinja via admin_cidr)"
+    description = "Administrator RDP, restricted by admin_cidr"
     from_port   = 3389
     to_port     = 3389
     protocol    = "tcp"
     cidr_blocks = [var.admin_cidr]
   }
   egress {
-    description = "Saida liberada (sala, web, API AWS)"
+    description = "Outbound access to the lab, web host, and AWS API"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -48,7 +47,7 @@ resource "aws_security_group" "control" {
   tags = { Name = "${var.projeto}-sg-control" }
 }
 
-# ---------- IAM do controle: SSM + leitura S3 + START/STOP escopado por TAG + ler a senha ----------
+# ---------- Control IAM: SSM, S3 reads, tag-scoped power actions, and password access ----------
 resource "aws_iam_role" "control" {
   name = "${var.projeto}-control-role"
   assume_role_policy = jsonencode({
@@ -83,11 +82,11 @@ resource "aws_iam_role_policy" "control_inline" {
         Sid      = "DescribeParaMapearIpInstancia"
         Effect   = "Allow"
         Action   = ["ec2:DescribeInstances"]
-        Resource = "*" # Describe não aceita escopo por recurso
+        Resource = "*" # DescribeInstances does not support resource-level permissions.
       },
       {
-        # LIGAR/DESLIGAR só nas instâncias marcadas controlavel=true (os PCs da sala).
-        # Least-privilege real: o controle não pode tocar web/db/control.
+        # Start and stop only instances tagged controlavel=true.
+        # The control server cannot operate on the web, database, or control instances.
         Sid      = "PowerSomenteNosPCsDeSala"
         Effect   = "Allow"
         Action   = ["ec2:StartInstances", "ec2:StopInstances"]
@@ -111,7 +110,7 @@ resource "aws_iam_instance_profile" "control" {
   role = aws_iam_role.control.name
 }
 
-# ---------- Servidor de controle (Windows) ----------
+# ---------- Windows control server ----------
 resource "aws_instance" "control" {
   ami                    = data.aws_ssm_parameter.windows.value
   instance_type          = "t3.small"
@@ -131,7 +130,7 @@ resource "aws_instance" "control" {
   tags = { Name = "${var.projeto}-control" }
 }
 
-# ---------- Os 3 PCs Windows da sala 202 (10.3.SALA.MAQUINA) ----------
+# ---------- Three Windows PCs in lab 202 (10.3.LAB.MACHINE) ----------
 locals {
   sala202_pcs = {
     "prof"  = { ip = "10.3.22.100", hostname = "PROF-202", papel = "professor" }
@@ -159,26 +158,26 @@ resource "aws_instance" "sala202_pc" {
     Name        = "${var.projeto}-sala202-${each.key}"
     sala        = "202"
     papel       = each.value.papel
-    controlavel = "true" # a IAM de start/stop é escopada por esta tag
+    controlavel = "true" # IAM power actions are scoped by this tag.
   }
 }
 
-# ---------- Outputs do cenário Windows ----------
+# ---------- Windows scenario outputs ----------
 output "control_instance_id" {
   value = aws_instance.control.id
 }
 
 output "control_public_ip" {
-  description = "IP público do servidor de controle (RDP admin)"
+  description = "Public IP of the control server for administrator RDP"
   value       = aws_instance.control.public_ip
 }
 
 output "sala202_pc_ids" {
-  description = "papel -> instance-id dos PCs Windows da sala 202"
+  description = "Role-to-instance-ID map for the Windows PCs in lab 202"
   value       = { for k, v in aws_instance.sala202_pc : k => v.id }
 }
 
 output "sala202_pc_ips" {
-  description = "papel -> IP privado dos PCs Windows da sala 202"
+  description = "Role-to-private-IP map for the Windows PCs in lab 202"
   value       = { for k, v in aws_instance.sala202_pc : k => v.private_ip }
 }

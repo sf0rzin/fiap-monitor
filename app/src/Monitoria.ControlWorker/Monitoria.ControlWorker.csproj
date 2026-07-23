@@ -1,10 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Monitoria.ControlWorker — roda no SERVIDOR DE CONTROLE (Windows).
-    AGENTLESS: lê saúde de cada PC via WinRM nativo (powershell.exe/Invoke-Command),
-    desliga via WinRM e LIGA via API de energia da AWS (StartInstances).
-    net8.0-windows porque o cliente WinRM nativo do Windows é o caminho robusto.
+    Monitoria.ControlWorker runs on the Windows control server. It reads computer health
+    through native WinRM, shuts systems down through WinRM, and starts demo instances
+    through the AWS power API. net8.0-windows provides the reliable native WinRM path.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -17,7 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.EC2" Version="3.7.404.4" />
+    <PackageReference Include="AWSSDK.EC2" Version="3.7.405" />
     <PackageReference Include="AWSSDK.SimpleSystemsManagement" Version="3.7.404.4" />
   </ItemGroup>
 
@@ -26,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- As sondas PowerShell viajam junto do binário. -->
+    <!-- PowerShell probes are distributed with the worker binary. -->
     <Content Include="ps\health-probe.ps1" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="ps\shutdown-pc.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
