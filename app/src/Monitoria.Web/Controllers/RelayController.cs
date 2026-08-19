@@ -2,6 +2,7 @@ using System.Configuration;
 using System.IO;
 using System.Text;
 using System.Web.Mvc;
+using Monitoria.SalaControl;
 using Monitoria.Web.Data;
 using Newtonsoft.Json.Linq;
 
@@ -43,7 +44,7 @@ namespace Monitoria.Web.Controllers
         {
             var secret = ConfigurationManager.AppSettings["FIAP_RELAY_SECRET"] ?? "";
             var got = Request.Headers["X-Relay-Secret"] ?? "";
-            return secret.Length > 0 && got == secret;
+            return secret.Length > 0 && Hmac.FixedTimeEquals(got, secret);
         }
     }
 }

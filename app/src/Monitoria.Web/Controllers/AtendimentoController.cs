@@ -44,6 +44,7 @@ namespace Monitoria.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Assumir(long id)
         {
             if (ChamadoRepo.Assumir(id, MonitorAtual.Id, MonitorAtual.Nome))
@@ -81,6 +82,7 @@ namespace Monitoria.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Resolver(long id)
         {
             ChamadoRepo.Resolver(id, MonitorAtual.Id);
@@ -93,6 +95,7 @@ namespace Monitoria.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Encaminhar(long id)
         {
             ChamadoRepo.Encaminhar(id, MonitorAtual.Id);
@@ -136,12 +139,18 @@ namespace Monitoria.Web.Controllers
             return Json(new { ok = true, senha });
         }
 
-        private static readonly Random _rng = new Random();
+        private static readonly System.Security.Cryptography.RNGCryptoServiceProvider _rng = new System.Security.Cryptography.RNGCryptoServiceProvider();
         private static string GerarSenhaTemp()
         {
             const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
             var sb = new System.Text.StringBuilder("Fiap@");
-            for (int i = 0; i < 6; i++) sb.Append(chars[_rng.Next(chars.Length)]);
+            byte[] buffer = new byte[4];
+            for (int i = 0; i < 6; i++)
+            {
+                _rng.GetBytes(buffer);
+                uint num = BitConverter.ToUInt32(buffer, 0);
+                sb.Append(chars[(int)(num % (uint)chars.Length)]);
+            }
             return sb.ToString();
         }
 
