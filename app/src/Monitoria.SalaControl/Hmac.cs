@@ -19,5 +19,16 @@ namespace Monitoria.SalaControl
                 return sb.ToString();
             }
         }
+
+        /// <summary>
+        /// Compares two strings in constant time to prevent timing attacks.
+        /// </summary>
+        public static bool FixedTimeEquals(string a, string b)
+        {
+            if (a == null || b == null || a.Length != b.Length) return false;
+            int diff = 0;
+            for (int i = 0; i < a.Length; i++) diff |= a[i] ^ b[i];
+            return diff == 0;
+        }
     }
 }

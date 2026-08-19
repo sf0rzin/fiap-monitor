@@ -1,6 +1,25 @@
 #!/bin/bash
 # Stop every demo instance to reduce cost. SQL Server, IIS, and worker data persist.
-PROF="--profile fiap-hackathon --region sa-east-1"
-IDS="i-08ef41840ac44bd2e i-0798a71c32ec8477e i-0c4b2f35218764d82 i-0d9b506ae2a1d4abb i-072d502091cb9777b i-0a3aeb4abfed62a39 i-0e1c1a0778070e9ac"
-aws ec2 stop-instances $PROF --instance-ids $IDS --query "StoppingInstances[].{Id:InstanceId,State:CurrentState.Name}" --output text
-echo "instances are stopping."
+set -e
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+AWS_PROFILE_OPT=${AWS_PROFILE:+"--profile $AWS_PROFILE"}
+AWS_REGION_NAME=${AWS_REGION:-sa-east-1}
+PROF="$AWS_PROFILE_OPT --region $AWS_REGION_NAME"
+
+if [ -z "$IDS" ]; then
+  WEB=$(terraform -chdir="$SCRIPT_DIR/.." output -raw web_instance_id 2>/dev/null || echo "")
+  DB=$(terraform -chdir="$SCRIPT_DIR/.." output -raw db_instance_id 2>/dev/null || echo "")
+  CONTROL=$(terraform -chdir="$SCRIPT_DIR/.." output -raw control_instance_id 2>/dev/null || echo "")
+  LAB_PCS=$(terraform -chdir="$SCRIPT_DIR/.." output -json sala202_pc_ids 2>/dev/null | jq -r 'values[]' 2>/dev/null || echo "")
+  IDS="$WEB $DB $CONTROL $LAB_PCS"
+  IDS=$(echo "$IDS" | xargs)
+fi
+
+if [ -n "$IDS" ]; then
+  aws ec2 stop-instances $PROF --instance-ids $IDS --query "StoppingInstances[].{Id:InstanceId,State:CurrentState.Name}" --output text
+  echo "Instances are stopping."
+else
+  echo "Error: No instance IDs found to stop. Set IDS environment variable or ensure Terraform is applied." >&2
+  exit 1
+fi

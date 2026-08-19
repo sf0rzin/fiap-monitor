@@ -4,10 +4,25 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/../.."
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
-BUCKET=monitoria-fiap-artifacts-42ca4320
-CONTROL=i-0c4b2f35218764d82
+
+AWS_PROFILE_OPT=${AWS_PROFILE:+"--profile $AWS_PROFILE"}
+AWS_REGION_NAME=${AWS_REGION:-sa-east-1}
+PROF="$AWS_PROFILE_OPT --region $AWS_REGION_NAME"
+
+# Discover dynamic infrastructure identifiers from Terraform output or environment variables
+if [ -z "$BUCKET" ]; then
+  BUCKET=$(terraform -chdir="$SCRIPT_DIR/.." output -raw artifacts_bucket 2>/dev/null || echo "")
+fi
+if [ -z "$CONTROL" ]; then
+  CONTROL=$(terraform -chdir="$SCRIPT_DIR/.." output -raw control_instance_id 2>/dev/null || echo "")
+fi
+
+if [ -z "$BUCKET" ] || [ -z "$CONTROL" ]; then
+  echo "Error: BUCKET or CONTROL instance ID could not be determined. Run 'terraform apply' or set BUCKET and CONTROL environment variables." >&2
+  exit 1
+fi
+
 W=app/src/Monitoria.ControlWorker
-PROF="--profile fiap-hackathon --region sa-east-1"
 
 echo "== publish =="
 dotnet publish $W/Monitoria.ControlWorker.csproj -c Release -r win-x64 --self-contained true -o $W/publish -nologo 2>&1 | tail -2

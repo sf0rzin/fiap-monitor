@@ -14,6 +14,7 @@
 
     @using (Html.BeginForm("Criar", "Chamado", FormMethod.Post))
     {
+        @Html.AntiForgeryToken()
         <div class="form-group">
             <label>Your name</label>
             <input name="nome" class="form-control" required />

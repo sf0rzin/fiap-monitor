@@ -16,9 +16,15 @@
     <div class="bloco mon-chat-side">
         <h3>Actions</h3>
         @using (Html.BeginForm("Resolver", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
-        { <button class="btn btn-success mon-block" type="submit">Resolve request</button> }
+        {
+            @Html.AntiForgeryToken()
+            <button class="btn btn-success mon-block" type="submit">Resolve request</button>
+        }
         @using (Html.BeginForm("Encaminhar", "Atendimento", new { id = Model.Chamado.Id }, FormMethod.Post))
-        { <button class="btn btn-default mon-block" type="submit">Escalate to IT support</button> }
+        {
+            @Html.AntiForgeryToken()
+            <button class="btn btn-default mon-block" type="submit">Escalate to IT support</button>
+        }
         @if (Model.Chamado.EncaminhadoSuporte) { <div class="mon-small mon-status-em_atendimento">Escalated to IT support.</div> }
 
         <hr />
@@ -35,6 +41,7 @@
     <div class="mon-modal-box">
         <h3 id="mc-titulo">Reset password</h3>
         <form method="post" action="@Url.Action("Acao", "Atendimento")">
+            @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.Chamado.Id" />
             <input type="hidden" name="tipo" id="mc-tipo" value="resetar" />
             <label>Student ID</label>
@@ -54,6 +61,7 @@
     <div class="mon-modal-box">
         <h3>Power on computer (Wake-on-LAN)</h3>
         <form method="post" action="@Url.Action("Acao", "Atendimento")">
+            @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.Chamado.Id" />
             <input type="hidden" name="tipo" value="wol" />
             <label>Computer number in the room <span class="mon-muted">(example: teacher = 100)</span></label>

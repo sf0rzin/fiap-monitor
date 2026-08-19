@@ -26,7 +26,7 @@ namespace Monitoria.Web.Controllers
             var assinatura = Request.Headers["X-FIAP-Signature"] ?? "";
             // Use the same shared HMAC implementation as the worker.
             var esperado = "sha256=" + Hmac.Sha256Hex(secret, raw);
-            if (!IguaisConstante(assinatura, esperado))
+            if (!Hmac.FixedTimeEquals(assinatura, esperado))
                 return Codigo(401, "invalid signature");
 
             // 2. Validate source IP; local development requests are allowed.
@@ -49,14 +49,6 @@ namespace Monitoria.Web.Controllers
         {
             Response.StatusCode = code;
             return Json(new { ok = false, erro = msg });
-        }
-
-        private static bool IguaisConstante(string a, string b)
-        {
-            if (a == null || b == null || a.Length != b.Length) return false;
-            int diff = 0;
-            for (int i = 0; i < a.Length; i++) diff |= a[i] ^ b[i];
-            return diff == 0;
         }
     }
 }

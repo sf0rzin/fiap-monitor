@@ -43,7 +43,10 @@
                         if (ch.Status == "aberto")
                         {
                             using (Html.BeginForm("Assumir", "Atendimento", new { id = ch.Id }, FormMethod.Post, new { @class = "mon-inline" }))
-                            { <button class="btn btn-padrao" type="submit">Take request</button> }
+                            {
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-padrao" type="submit">Take request</button>
+                            }
                         }
                         else
                         {

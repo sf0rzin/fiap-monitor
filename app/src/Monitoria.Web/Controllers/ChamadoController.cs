@@ -23,6 +23,7 @@ namespace Monitoria.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Criar(string nome, int sala, short? categoria, string titulo, string descricao)
         {
             if (string.IsNullOrWhiteSpace(nome) || string.IsNullOrWhiteSpace(titulo))

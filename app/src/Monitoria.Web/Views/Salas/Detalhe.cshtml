@@ -11,9 +11,15 @@
 
     <div class="mon-actions">
         @using (Html.BeginForm("Ligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
-        { <button class="btn btn-padrao" type="submit">Power on all (WoL)</button> }
+        {
+            @Html.AntiForgeryToken()
+            <button class="btn btn-padrao" type="submit">Power on all (WoL)</button>
+        }
         @using (Html.BeginForm("Desligar", "Salas", new { id = Model.Sala.Numero }, FormMethod.Post, new { @class = "mon-inline" }))
-        { <button class="btn btn-default" type="submit">Shut down all</button> }
+        {
+            @Html.AntiForgeryToken()
+            <button class="btn btn-default" type="submit">Shut down all</button>
+        }
     </div>
     <p class="mon-small mon-muted" style="margin-bottom:6px">Select a computer to view details.</p>
 
@@ -43,12 +49,18 @@
                     @if (m.Online)
                     {
                         using (Html.BeginForm("DesligarMaquina", "Salas", new { id = Model.Sala.Numero, pc = m.NumeroNaSala }, FormMethod.Post, new { @class = "mon-inline" }))
-                        { <button class="btn btn-default btn-xs" type="submit">Shut down</button> }
+                        {
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-default btn-xs" type="submit">Shut down</button>
+                        }
                     }
                     else
                     {
                         using (Html.BeginForm("LigarMaquina", "Salas", new { id = Model.Sala.Numero, pc = m.NumeroNaSala }, FormMethod.Post, new { @class = "mon-inline" }))
-                        { <button class="btn btn-padrao btn-xs" type="submit">Power on</button> }
+                        {
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-padrao btn-xs" type="submit">Power on</button>
+                        }
                     }
                 </td>
             </tr>

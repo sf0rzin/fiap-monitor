@@ -28,16 +28,20 @@ namespace Monitoria.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Ligar(int id) { return Enfileirar(id, "wol", "Wake-on-LAN"); }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Desligar(int id) { return Enfileirar(id, "shutdown", "Shutdown"); }
 
         // Per-computer control: id is the room number and pc is the computer number.
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult LigarMaquina(int id, int pc) { return EnfileirarMaquina(id, pc, "wol", "Wake-on-LAN"); }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult DesligarMaquina(int id, int pc) { return EnfileirarMaquina(id, pc, "shutdown", "Shutdown"); }
 
         private ActionResult EnfileirarMaquina(int numeroSala, int pc, string tipo, string label)

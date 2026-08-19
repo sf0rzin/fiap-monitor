@@ -4,8 +4,25 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/../.."
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
-BUCKET=monitoria-fiap-artifacts-42ca4320; PROF="--profile fiap-hackathon --region sa-east-1"; WEB=i-08ef41840ac44bd2e
-MSBUILD="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/MSBuild.exe"
+
+AWS_PROFILE_OPT=${AWS_PROFILE:+"--profile $AWS_PROFILE"}
+AWS_REGION_NAME=${AWS_REGION:-sa-east-1}
+PROF="$AWS_PROFILE_OPT --region $AWS_REGION_NAME"
+
+# Discover dynamic infrastructure identifiers from Terraform output or environment variables
+if [ -z "$BUCKET" ]; then
+  BUCKET=$(terraform -chdir="$SCRIPT_DIR/.." output -raw artifacts_bucket 2>/dev/null || echo "")
+fi
+if [ -z "$WEB" ]; then
+  WEB=$(terraform -chdir="$SCRIPT_DIR/.." output -raw web_instance_id 2>/dev/null || echo "")
+fi
+
+if [ -z "$BUCKET" ] || [ -z "$WEB" ]; then
+  echo "Error: BUCKET or WEB instance ID could not be determined. Run 'terraform apply' or set BUCKET and WEB environment variables." >&2
+  exit 1
+fi
+
+MSBUILD="${MSBUILD:-/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/MSBuild.exe}"
 W=app/src/Monitoria.Web
 
 echo "== build =="
